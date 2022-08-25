@@ -7,7 +7,7 @@ use rand::seq::SliceRandom;
 
 #[async_trait]
 pub trait GetTokenStrategy: DynClone {
-    fn is_bot_type(&self, bot_type: BotType) -> bool;
+    fn is_bot_type(&self, bot_type: BotType) -> bool; // TODO: maybe unnecessary
 
     async fn get_token(&self, tokens: &[Box<dyn BaseGetToken>]) -> AccessToken;
 }

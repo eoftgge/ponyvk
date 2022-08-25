@@ -4,7 +4,7 @@ use dyn_clone::{clone_trait_object, DynClone};
 
 #[async_trait]
 pub trait BaseGetToken: DynClone + Send + Sync + 'static {
-    fn bot_type(&self) -> BotType;
+    fn bot_type(&self) -> Vec<BotType>;
 
     async fn token(&self) -> AccessToken;
 }
@@ -18,8 +18,8 @@ pub struct SingleGetToken {
 
 #[async_trait]
 impl BaseGetToken for SingleGetToken {
-    fn bot_type(&self) -> BotType {
-        BotType::Bot
+    fn bot_type(&self) -> Vec<BotType> {
+        vec![BotType::Bot, BotType::User]
     }
 
     async fn token(&self) -> AccessToken {

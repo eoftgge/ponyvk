@@ -22,7 +22,7 @@ impl API {
         }
     }
 
-    pub fn new(tokens: impl BaseGetToken, client: impl BaseAPIClient + 'static) -> Self {
+    pub fn new(tokens: impl IntoToken, client: impl BaseAPIClient + 'static) -> Self {
         Self {
             default_options: APIOptions::new(tokens, client),
         }

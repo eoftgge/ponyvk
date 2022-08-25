@@ -2,3 +2,4 @@
 .venv
 target
 Cargo.lock
+.env
