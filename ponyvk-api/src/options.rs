@@ -1,0 +1,100 @@
+use crate::client::base::BaseAPIClient;
+use crate::context::APIRequestContext;
+use crate::error_dispatcher::ErrorDispatcher;
+use crate::errors::APIResult;
+use crate::tokens::strategy::{GetTokenStrategy, RandomGetTokenStrategy};
+use crate::tokens::token::BaseGetToken;
+use crate::types::params::RequestParams;
+use crate::types::{AccessToken, ArcAPIRequestContext};
+use rand::seq::SliceRandom;
+use std::fmt::Formatter;
+
+#[derive(Clone)]
+pub struct APIOptions {
+    clients: Vec<Box<dyn BaseAPIClient>>,
+    tokens: Vec<Box<dyn BaseGetToken>>,
+    strategy: Box<dyn GetTokenStrategy>,
+    error_dispatcher: ErrorDispatcher,
+    version: String,
+    language: String,
+}
+
+impl std::fmt::Debug for APIOptions {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "APIOptions(version: {}, language: {})",
+            self.version, self.language
+        )
+    }
+}
+
+impl APIOptions {
+    pub fn new(token: impl BaseGetToken, client: impl BaseAPIClient) -> Self {
+        Self {
+            clients: vec![Box::new(client)],
+            tokens: vec![Box::new(token)],
+            strategy: Box::new(RandomGetTokenStrategy),
+            error_dispatcher: ErrorDispatcher::new(),
+            version: crate::API_VERSION.into(),
+            language: crate::API_LANG.into(),
+        }
+    }
+
+    #[inline]
+    pub fn version_mut(&mut self) -> &mut String {
+        &mut self.version
+    }
+
+    #[inline]
+    pub fn language_mut(&mut self) -> &mut String {
+        &mut self.language
+    }
+
+    #[inline]
+    pub fn add_client(&mut self, client: impl BaseAPIClient) {
+        self.clients.push(Box::new(client));
+    }
+
+    #[inline]
+    pub fn add_token(&mut self, token: impl BaseGetToken) {
+        self.tokens.push(Box::new(token));
+    }
+
+    #[inline]
+    pub fn client(&self) -> &dyn BaseAPIClient {
+        &**self
+            .clients
+            .choose(&mut rand::thread_rng())
+            .expect("Oops, it seem an unexpected error has occurred...")
+    }
+
+    #[inline]
+    pub async fn token(&self) -> AccessToken {
+        self.strategy.get_token(&self.tokens).await
+    }
+
+    #[inline]
+    pub fn error_dispatcher(&self) -> &ErrorDispatcher {
+        &self.error_dispatcher
+    }
+
+    #[inline]
+    pub fn error_dispatcher_mut(&mut self) -> &mut ErrorDispatcher {
+        &mut self.error_dispatcher
+    }
+
+    #[inline]
+    pub fn create_request_params(
+        &self,
+        params: impl serde::Serialize,
+        token: AccessToken,
+    ) -> APIResult<RequestParams> {
+        Ok(RequestParams {
+            access_token: token,
+            version: self.version.to_owned(),
+            language: self.language.to_owned(),
+            others: serde_json::to_value(params)?,
+        })
+    }
+}

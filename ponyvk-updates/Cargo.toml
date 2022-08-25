@@ -1,0 +1,11 @@
+[package]
+name = "ponyvk-updates"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+async-recursion = "1.0.0"
+ponyvk-api = { path = "../ponyvk-api" }
+ponyvk-http = { version = "0.1.0", path = "../ponyvk-http" }
+serde = "1.0.144"
+thiserror = "1.0.32"

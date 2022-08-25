@@ -1,0 +1,22 @@
+[package]
+name = "ponyvk-http"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+async-trait = "0.1.57"
+dyn-clone = "1.0.9"
+http-types = "2.12.0"
+ponyvk-utils = { version = "0.1.0", path = "../ponyvk-utils" }
+reqwest = { version = "0.11.11", optional = true }
+surf = { version = "2.3.2", optional = true }
+thiserror = "1.0.32"
+
+[dev-dependencies]
+tokio = { version = "1.20.1", features = ["macros", "rt", "rt-multi-thread"] }
+
+[features]
+default = ["extension-reqwest"]
+
+extension-reqwest = ["reqwest"]     # RUNTIME-TOKIO
+extension-surf = ["surf"]           # RUNTIME-ASYNC-STD

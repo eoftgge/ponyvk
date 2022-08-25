@@ -1,0 +1,10 @@
+[package]
+name = "ponyvk"
+version = "0.2.2"
+edition = "2021"
+authors = ["https://vk.com/id260116872"]
+description = "Fast, async, comfortable framework for create VK bots, interact with VK API, etc."
+license = "MIT"
+keywords = ["vk", "vkontakte", "async", "framework", "bot", "vkapi", "api", "bots"]
+
+[dependencies]

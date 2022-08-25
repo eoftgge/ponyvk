@@ -1,0 +1,13 @@
+[workspace]
+members = [
+    "ponyvk",
+    "ponyvk-addons",
+    "ponyvk-api",
+    "ponyvk-codegen",
+    "ponyvk-core",
+    "ponyvk-http",
+    "ponyvk-macros",
+    "ponyvk-types",
+    "ponyvk-updates",
+    "ponyvk-utils",
+]
