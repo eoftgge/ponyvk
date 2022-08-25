@@ -1,13 +1,13 @@
 use crate::client::base::BaseAPIClient;
 use crate::error_dispatcher::ErrorDispatcher;
 use crate::errors::APIResult;
+use crate::tokens::into::IntoToken;
 use crate::tokens::strategy::{GetTokenStrategy, RandomGetTokenStrategy};
 use crate::tokens::token::BaseGetToken;
 use crate::types::params::RequestParams;
 use crate::types::AccessToken;
 use rand::seq::SliceRandom;
 use std::fmt::Formatter;
-use crate::tokens::into::IntoToken;
 
 #[derive(Clone)]
 pub struct APIOptions {
