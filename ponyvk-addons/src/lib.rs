@@ -1,8 +1,11 @@
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn it_works() {
-        let result = 2 + 2;
-        assert_eq!(result, 4);
+use ponyvk_core::context::implement::Context;
+
+pub trait IsCow {
+    fn is_cow(&self) -> bool;
+}
+
+impl IsCow for Context {
+    fn is_cow(&self) -> bool {
+        true
     }
 }

@@ -4,4 +4,9 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
+async-trait = "0.1.57"
+ponyvk-api = { version = "0.1.0", path = "../ponyvk-api" }
 ponyvk-http = { path = "../ponyvk-http" }
+ponyvk-types = { version = "0.1.0", path = "../ponyvk-types" }
+ponyvk-updates = { version = "0.1.0", path = "../ponyvk-updates" }
+thiserror = "1.0.32"
