@@ -10,7 +10,6 @@ pub mod utils;
 
 pub mod prelude {
     pub use crate::api::API;
-    pub use crate::tokens::token::{BotSingleGetToken, UserSingleGetToken};
 }
 
 pub const API_VERSION: &str = "5.131";

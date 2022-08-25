@@ -1,10 +1,10 @@
 use ponyvk_http::extensions::reqwest::ReqwestHTTPClient;
-use std::sync::Arc;
 
 use crate::client::base::BaseAPIClient;
 use crate::client::default::DefaultAPIClient;
 use crate::context::APIRequestContext;
 use crate::options::APIOptions;
+use crate::tokens::into::IntoToken;
 use crate::tokens::token::BaseGetToken;
 use crate::types::ArcAPIRequestContext;
 
@@ -13,7 +13,7 @@ pub struct API {
 }
 
 impl API {
-    pub fn new_with_token(tokens: impl BaseGetToken) -> Self {
+    pub fn new_with_token(tokens: impl IntoToken) -> Self {
         Self {
             default_options: APIOptions::new(
                 tokens,

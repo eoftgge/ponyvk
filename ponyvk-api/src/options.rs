@@ -1,13 +1,13 @@
 use crate::client::base::BaseAPIClient;
-use crate::context::APIRequestContext;
 use crate::error_dispatcher::ErrorDispatcher;
 use crate::errors::APIResult;
 use crate::tokens::strategy::{GetTokenStrategy, RandomGetTokenStrategy};
 use crate::tokens::token::BaseGetToken;
 use crate::types::params::RequestParams;
-use crate::types::{AccessToken, ArcAPIRequestContext};
+use crate::types::AccessToken;
 use rand::seq::SliceRandom;
 use std::fmt::Formatter;
+use crate::tokens::into::IntoToken;
 
 #[derive(Clone)]
 pub struct APIOptions {
@@ -30,10 +30,10 @@ impl std::fmt::Debug for APIOptions {
 }
 
 impl APIOptions {
-    pub fn new(token: impl BaseGetToken, client: impl BaseAPIClient) -> Self {
+    pub fn new(token: impl IntoToken, client: impl BaseAPIClient) -> Self {
         Self {
             clients: vec![Box::new(client)],
-            tokens: vec![Box::new(token)],
+            tokens: vec![token.into_token()],
             strategy: Box::new(RandomGetTokenStrategy),
             error_dispatcher: ErrorDispatcher::new(),
             version: crate::API_VERSION.into(),
@@ -57,8 +57,8 @@ impl APIOptions {
     }
 
     #[inline]
-    pub fn add_token(&mut self, token: impl BaseGetToken) {
-        self.tokens.push(Box::new(token));
+    pub fn add_token(&mut self, token: impl IntoToken) {
+        self.tokens.push(token.into_token());
     }
 
     #[inline]

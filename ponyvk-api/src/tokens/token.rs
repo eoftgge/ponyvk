@@ -12,30 +12,14 @@ pub trait BaseGetToken: DynClone + Send + Sync + 'static {
 clone_trait_object!(BaseGetToken);
 
 #[derive(Clone)]
-pub struct BotSingleGetToken {
+pub struct SingleGetToken {
     pub access_token: String,
 }
 
 #[async_trait]
-impl BaseGetToken for BotSingleGetToken {
+impl BaseGetToken for SingleGetToken {
     fn bot_type(&self) -> BotType {
         BotType::Bot
-    }
-
-    async fn token(&self) -> AccessToken {
-        self.access_token.clone()
-    }
-}
-
-#[derive(Clone)]
-pub struct UserSingleGetToken {
-    pub access_token: String,
-}
-
-#[async_trait]
-impl BaseGetToken for UserSingleGetToken {
-    fn bot_type(&self) -> BotType {
-        BotType::User
     }
 
     async fn token(&self) -> AccessToken {

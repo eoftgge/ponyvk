@@ -1,12 +1,8 @@
 use ponyvk_api::api::API;
-use ponyvk_api::tokens::token::BotSingleGetToken;
 
 #[test]
 fn call_method() {
-    let token = BotSingleGetToken {
-        access_token: env!("BOT_TOKEN").into(),
-    };
-    let mut api = API::new_with_token(token);
+    let mut api = API::new_with_token(env!("BOT_TOKEN"));
     *api.default_options_mut().language_mut() = "en".into();
 
     let api_ctx = api.create_context();

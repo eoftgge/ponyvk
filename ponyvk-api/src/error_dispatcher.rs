@@ -4,7 +4,7 @@ use crate::types::{responses::APIRequestError, FnErrorHandler};
 use serde_json::Value;
 use std::collections::HashMap;
 use std::future::Future;
-use std::sync::Arc;
+use std::rc::Rc;
 
 pub struct ErrorHandlerParams {
     pub api_ctx: APIRequestContext,
@@ -38,7 +38,7 @@ impl From<i32> for ErrorHandlerResult {
 impl ErrorDispatcher {
     pub fn new() -> Self {
         Self {
-            default_handler_error: Arc::new(|_| {
+            default_handler_error: Rc::new(|_| {
                 Box::pin(async { Ok(ErrorHandlerResult::NoDefaultHandler) })
             }),
             handlers: HashMap::new(),
@@ -51,7 +51,7 @@ impl ErrorDispatcher {
     ) where
         F: Future<Output = APIResult<ErrorHandlerResult>> + 'static + Send,
     {
-        self.default_handler_error = Arc::new(move |err| Box::pin(default_handler_error(err)))
+        self.default_handler_error = Rc::new(move |err| Box::pin(default_handler_error(err)))
     }
 
     pub fn insert_error_handler<F>(
@@ -63,7 +63,7 @@ impl ErrorDispatcher {
     {
         self.handlers.insert(
             error_code,
-            Arc::new(move |err| Box::pin(error_handler(err))),
+            Rc::new(move |err| Box::pin(error_handler(err))),
         );
     }
 

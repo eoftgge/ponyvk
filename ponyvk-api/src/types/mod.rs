@@ -9,6 +9,7 @@ use crate::errors::APIResult;
 use crate::types::params::RequestParams;
 use std::future::Future;
 use std::pin::Pin;
+use std::rc::Rc;
 use std::sync::Arc;
 
 pub type AccessToken = String;
@@ -20,7 +21,7 @@ pub type MethodResponse = serde_json::Value;
 type RequestContextCallable = fn(&RequestContext) -> BoxFuture<'static, APIResult<()>>;
 pub type ErrorHandlerCallable = RequestContextCallable;
 pub type SignalCallbackCallable = RequestContextCallable;
-pub(crate) type FnErrorHandler = Arc<
+pub(crate) type FnErrorHandler = Rc<
     dyn Fn(ErrorHandlerParams) -> BoxFuture<'static, APIResult<ErrorHandlerResult>> + Send + Sync,
 >;
 
