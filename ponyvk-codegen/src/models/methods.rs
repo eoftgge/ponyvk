@@ -58,5 +58,7 @@ impl std::fmt::Display for Type {
             Self::Int32 => "i32",
             Self::Int64 => "i64",
         };
+
+        f.write_str(ttype)
     }
 }

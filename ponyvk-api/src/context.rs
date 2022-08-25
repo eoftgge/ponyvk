@@ -23,7 +23,7 @@ impl APIRequestContext {
     }
 
     pub async fn api_request<Response: DeserializeOwned + Debug>(
-        self: Arc<Self>,
+        self: &Arc<Self>,
         method_name: impl Into<String>,
         form: impl Serialize,
     ) -> APIResult<Response> {
@@ -70,7 +70,7 @@ impl APIRequestContext {
     }
 
     pub async fn api_request_raw(
-        self: Arc<Self>,
+        self: &Arc<Self>,
         method_name: &'static str,
         params: serde_json::Value,
     ) -> APIResult<MethodResponse> {

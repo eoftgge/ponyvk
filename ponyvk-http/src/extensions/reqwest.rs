@@ -56,7 +56,7 @@ impl AsyncTryFrom<NewTypeRequest> for reqwest::Request {
     async fn try_from_async(value: NewTypeRequest) -> Result<Self, Self::Error> {
         let mut from_req = value.0;
 
-        let method = reqwest::Method::from_str(&*from_req.method().to_string())
+        let method = reqwest::Method::from_str(from_req.method().as_ref())
             .map_err(|_| HTTPError::InvalidMethod)?;
         let url =
             reqwest::Url::from_str(from_req.url().as_str()).map_err(|_| HTTPError::ParseUrl)?;

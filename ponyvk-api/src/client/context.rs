@@ -25,6 +25,7 @@ pub enum Signal {
     AfterRequest,
 }
 
+#[derive(Default)]
 pub struct ResultContext {
     pub state: ResultState,
     pub error: Option<APIError>,
@@ -104,11 +105,11 @@ impl RequestContext {
         let method_name = self
             .method_name
             .take()
-            .ok_or(APIError::from("Fields `method_name` is invalid"))?;
+            .ok_or_else(|| APIError::from("Fields `method_name` is invalid"))?;
         let request_params = self
             .request_params
             .take()
-            .ok_or(APIError::from("Fields `request_params` is invalid"))?;
+            .ok_or_else(|| APIError::from("Fields `request_params` is invalid"))?;
 
         let result = self.request_sender.send(method_name, request_params).await;
 

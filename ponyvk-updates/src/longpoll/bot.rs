@@ -2,24 +2,32 @@ use crate::errors::{UpdatesError, UpdatesResult};
 use crate::longpoll::options::LongPollOptions;
 use async_recursion::async_recursion;
 use ponyvk_api::types::ArcAPIRequestContext;
-use ponyvk_http::extensions::reqwest::ReqwestHTTPClient;
-use ponyvk_http::prelude::{BaseHTTPClient, http_types::{Method, Request, Url, Body}, HTTPError};
+use ponyvk_http::prelude::{
+    http_types::{Body, Method, Request, Url},
+    BaseHTTPClient, HTTPError,
+};
+use ponyvk_types::params::groups::GroupsGetLongPollServerParams;
+use ponyvk_types::responses::groups::GroupsGetLongPollServerResponse;
 use std::str::FromStr;
+use std::sync::Arc;
+use ponyvk_http::ArcHTTPClient;
+
+type Update = serde_json::Value;
 
 pub struct BotLongPoll {
     api_ctx: ArcAPIRequestContext,
     options: LongPollOptions,
-    group_id: i64,
-    http_client: Box<dyn BaseHTTPClient>,
+    group_id: u64,
+    http_client: Arc<dyn BaseHTTPClient>,
 }
 
 impl BotLongPoll {
-    pub async fn new(api_ctx: ArcAPIRequestContext, group_id: i64) -> Self {
+    pub async fn new(api_ctx: ArcAPIRequestContext, group_id: u64) -> Self {
         Self {
             group_id,
-            api_ctx,
+            api_ctx: api_ctx.clone(),
             options: LongPollOptions::new(),
-            http_client: Box::new((*api_ctx.options().client().http_client()).clone()),
+            http_client: api_ctx.options().client().http_client(),
         }
     }
 
@@ -27,19 +35,19 @@ impl BotLongPoll {
         &*self.http_client
     }
 
-    pub fn http_client_mut(&mut self) -> &mut dyn BaseHTTPClient {
-        &mut *self.http_client
+    pub fn http_client_mut(&mut self) -> &mut ArcHTTPClient {
+        &mut self.http_client
     }
 
     #[async_recursion]
     pub async fn handle_error(
         &mut self,
         error_code: i64,
-        error_event: UpdateEvent,
-    ) -> UpdatesResult<Vec<BaseBotEvent>> {
+        error_event: Update,
+    ) -> UpdatesResult<Vec<Update>> {
         return match error_code {
             1 => {
-                self.options.data_mut().ts = error_event.ts.expect("Object is not a field `ts`");
+                self.options.data_mut().ts = error_event["ts"].as_str().ok_or_else(|| UpdatesError::UnknownField("ts".into()))?.into();
                 Ok(self.get_updates().await?)
             }
             2 | 3 => {
@@ -50,15 +58,10 @@ impl BotLongPoll {
         };
     }
 
-    pub async fn get_updates(&mut self) -> UpdatesResult<Vec<BaseBotEvent>> {
-        if self.options.first_request {
-            self.update_data().await?;
-            self.options.first_request = false;
-        }
-
+    pub async fn get_updates(&mut self) -> UpdatesResult<Vec<Update>> {
         let mut request = Request::new(
             Method::Post,
-            Url::from_str(&*self.options.url).map_err(|_| HTTPError::ParseUrl)?,
+            Url::from_str(self.options.url()).map_err(|_| HTTPError::ParseUrl)?,
         );
         request.set_body(Body::from_form(self.options.data())?);
         request.set_content_type("application/x-www-form-urlencoded".parse()?);
@@ -67,17 +70,24 @@ impl BotLongPoll {
             .http_client()
             .send(request)
             .await?
-            .body_json::<UpdateEvent>()
+            .body_json::<Update>()
             .await?;
 
-        match response.updates {
+        match response.get("updates") {
             Some(updates) => {
-                self.options.data_mut().ts = response.ts.expect("Object is not a field `ts`");
-                Ok(updates)
+                self.options.data_mut().ts = response["ts"]
+                    .as_str()
+                    .ok_or_else(|| UpdatesError::UnknownField("ts".into()))?
+                    .into();
+                Ok(updates
+                    .as_array()
+                    .ok_or_else(|| UpdatesError::UnknownField("updates".into()))?
+                    .to_vec()
+                )
             }
             None => Ok(self
                 .handle_error(
-                    response.failed.expect("Object is not a field `failed`"),
+                    response["failed"].as_i64().ok_or_else(|| UpdatesError::UnknownField("failed".into()))?,
                     response,
                 )
                 .await?),
@@ -86,11 +96,13 @@ impl BotLongPoll {
 
     async fn update_data(&mut self) -> UpdatesResult<()> {
         self.api_ctx
-            .groups()
-            .get_long_poll_server(GroupsGetLongPollServerParams {
-                group_id: self.group_id,
-            })
-            .await?,
+            .api_request::<GroupsGetLongPollServerResponse>(
+                "groups.getLongPollServer",
+                GroupsGetLongPollServerParams {
+                    group_id: self.group_id,
+                },
+            )
+            .await?;
 
         Ok(())
     }

@@ -1,2 +1,2 @@
+pub mod groups;
 mod messages;
-mod groups;

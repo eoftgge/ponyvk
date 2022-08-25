@@ -6,7 +6,7 @@ use dyn_clone::{clone_trait_object, DynClone};
 use rand::seq::SliceRandom;
 
 #[async_trait]
-pub trait GetTokenStrategy: DynClone {
+pub trait GetTokenStrategy: DynClone + Send + Sync + 'static {
     fn is_bot_type(&self, bot_type: BotType) -> bool; // TODO: maybe unnecessary
 
     async fn get_token(&self, tokens: &[Box<dyn BaseGetToken>]) -> AccessToken;

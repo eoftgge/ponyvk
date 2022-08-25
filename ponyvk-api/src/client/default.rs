@@ -17,7 +17,7 @@ pub struct DefaultSendRequest {
 #[async_trait]
 impl SenderRequest for DefaultSendRequest {
     async fn send(&self, name: MethodName, params: MethodParams) -> APIResult<MethodResponse> {
-        let url = http_types::Url::parse(&*format!("https://api.vk.com/method/{}", name))
+        let url = http_types::Url::parse(&format!("https://api.vk.com/method/{}", name))
             .expect("Method name is strange...");
         let mut request = http_types::Request::post(url);
         request.set_body(http_types::Body::from_form(&params)?);

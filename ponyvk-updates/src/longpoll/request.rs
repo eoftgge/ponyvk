@@ -1,7 +1,4 @@
-use serde::{Deserialize, Serialize};
-
-#[derive(Deserialize)]
-pub struct GroupsGetLongPollServerResponse {}
+use serde::Serialize;
 
 #[derive(Debug, Serialize, Clone)]
 pub struct RequestData {

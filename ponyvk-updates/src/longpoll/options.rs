@@ -1,8 +1,14 @@
-use crate::longpoll::request::{GroupsGetLongPollServerResponse, RequestData};
+use crate::longpoll::request::RequestData;
 
 pub struct LongPollOptions {
     url: String,
     data: RequestData,
+}
+
+impl Default for LongPollOptions {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl LongPollOptions {
@@ -19,11 +25,11 @@ impl LongPollOptions {
             },
         }
     }
-    
+
     pub fn url(&self) -> &str {
         &self.url
     }
-    
+
     pub fn url_mut(&mut self) -> &mut String {
         &mut self.url
     }

@@ -16,7 +16,7 @@ pub struct ErrorDispatcher {
     handlers: HashMap<i32, FnErrorHandler>,
 }
 
-#[derive(PartialEq)]
+#[derive(PartialEq, Eq)]
 pub enum ErrorHandlerResult {
     NoDefaultHandler,
     Return,
@@ -109,6 +109,6 @@ impl ErrorDispatcher {
 
             return Ok(ErrorHandlerResult::None);
         }
-        return (self.default_handler_error)(params).await;
+        (self.default_handler_error)(params).await
     }
 }
