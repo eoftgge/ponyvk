@@ -1,6 +1,6 @@
-use thiserror::Error;
 use ponyvk_api::errors::APIError;
 use ponyvk_updates::errors::UpdatesError;
+use thiserror::Error;
 
 #[derive(Error, Debug)]
 pub enum CoreError {

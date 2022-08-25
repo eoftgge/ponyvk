@@ -1,6 +1,6 @@
+use ponyvk_api::errors::APIError;
 use ponyvk_http::prelude::HTTPError;
 use thiserror::Error;
-use ponyvk_api::errors::APIError;
 
 #[derive(Error, Debug)]
 pub enum UpdatesError {

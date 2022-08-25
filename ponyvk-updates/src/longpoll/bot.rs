@@ -1,18 +1,17 @@
 use crate::errors::{UpdatesError, UpdatesResult};
 use crate::longpoll::options::LongPollOptions;
+use crate::Update;
 use async_recursion::async_recursion;
 use ponyvk_api::types::ArcAPIRequestContext;
 use ponyvk_http::prelude::{
     http_types::{Body, Method, Request, Url},
     BaseHTTPClient, HTTPError,
 };
+use ponyvk_http::ArcHTTPClient;
 use ponyvk_types::params::groups::GroupsGetLongPollServerParams;
 use ponyvk_types::responses::groups::GroupsGetLongPollServerResponse;
 use std::str::FromStr;
 use std::sync::Arc;
-use ponyvk_http::ArcHTTPClient;
-
-type Update = serde_json::Value;
 
 pub struct BotLongPoll {
     api_ctx: ArcAPIRequestContext,
@@ -47,7 +46,10 @@ impl BotLongPoll {
     ) -> UpdatesResult<Vec<Update>> {
         return match error_code {
             1 => {
-                self.options.data_mut().ts = error_event["ts"].as_str().ok_or_else(|| UpdatesError::UnknownField("ts".into()))?.into();
+                self.options.data_mut().ts = error_event["ts"]
+                    .as_str()
+                    .ok_or_else(|| UpdatesError::UnknownField("ts".into()))?
+                    .into();
                 Ok(self.get_updates().await?)
             }
             2 | 3 => {
@@ -82,12 +84,13 @@ impl BotLongPoll {
                 Ok(updates
                     .as_array()
                     .ok_or_else(|| UpdatesError::UnknownField("updates".into()))?
-                    .to_vec()
-                )
+                    .to_vec())
             }
             None => Ok(self
                 .handle_error(
-                    response["failed"].as_i64().ok_or_else(|| UpdatesError::UnknownField("failed".into()))?,
+                    response["failed"]
+                        .as_i64()
+                        .ok_or_else(|| UpdatesError::UnknownField("failed".into()))?,
                     response,
                 )
                 .await?),

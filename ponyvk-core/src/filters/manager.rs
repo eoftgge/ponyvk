@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use crate::context::Context;
 use crate::errors::CoreResult;
 use crate::filters::base::BaseFilter;
 
@@ -22,9 +22,9 @@ impl FilterManager {
         self.filters.push(Box::new(filter));
     }
 
-    pub async fn execute_filters(&self, ctx: DefaultContext) -> CoreResult<bool> {
+    pub async fn execute_filters(&self, ctx: Context) -> CoreResult<bool> {
         for filter in &self.filters {
-            if !filter.check(Arc::clone(&ctx)).await? {
+            if !filter.check(ctx.clone()).await? {
                 return Ok(false);
             }
         }

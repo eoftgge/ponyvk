@@ -1,7 +1,7 @@
-use async_trait::async_trait;
-use std::ops::{BitOr, BitAnd, Not};
-use crate::context::prelude::Context;
+use crate::context::Context;
 use crate::errors::CoreResult;
+use async_trait::async_trait;
+use std::ops::{BitAnd, BitOr, Not};
 
 #[async_trait]
 pub trait BaseFilter: Send + Sync + 'static {
@@ -13,14 +13,14 @@ pub trait BaseFilter: Send + Sync + 'static {
 ///
 ///
 pub struct OrFilter {
-    pub filters: Vec<Box<dyn BaseFilter>>
+    pub filters: Vec<Box<dyn BaseFilter>>,
 }
 
 #[async_trait]
 impl BaseFilter for OrFilter {
     async fn check(&self, ctx: Context) -> CoreResult<bool> {
         for filter in self.filters.iter() {
-            if filter.check(ctx.clone()).await {
+            if filter.check(ctx.clone()).await? {
                 return Ok(true);
             }
         }
@@ -33,25 +33,23 @@ impl BitOr for Box<dyn BaseFilter> {
     type Output = Box<OrFilter>;
 
     fn bitor(self, rhs: Self) -> Self::Output {
-        Box::new(
-            OrFilter {
-                filters: vec![Box::new(self), Box::new(rhs)]
-            }
-        )
+        Box::new(OrFilter {
+            filters: vec![self, rhs],
+        })
     }
 }
 
 ///
 ///
 pub struct AndFilter {
-    pub filters: Vec<Box<dyn BaseFilter>>
+    pub filters: Vec<Box<dyn BaseFilter>>,
 }
 
 #[async_trait]
 impl BaseFilter for AndFilter {
     async fn check(&self, ctx: Context) -> CoreResult<bool> {
         for filter in self.filters.iter() {
-            if !filter.check(ctx.clone()).await {
+            if !filter.check(ctx.clone()).await? {
                 return Ok(false);
             }
         }
@@ -64,18 +62,16 @@ impl BitAnd for Box<dyn BaseFilter> {
     type Output = Box<AndFilter>;
 
     fn bitand(self, rhs: Self) -> Self::Output {
-        Box::new(
-            AndFilter {
-                filters: vec![Box::new(self), Box::new(rhs)]
-            }
-        )
+        Box::new(AndFilter {
+            filters: vec![self, rhs],
+        })
     }
 }
 
 ///
 ///
 pub struct NotFilter {
-    pub filter: Box<dyn BaseFilter>
+    pub filter: Box<dyn BaseFilter>,
 }
 
 #[async_trait]
@@ -89,10 +85,6 @@ impl Not for Box<dyn BaseFilter> {
     type Output = Box<NotFilter>;
 
     fn not(self) -> Self::Output {
-        Box::new(
-            NotFilter {
-                filter: self
-            }
-        )
+        Box::new(NotFilter { filter: self })
     }
 }
