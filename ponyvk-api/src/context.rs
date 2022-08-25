@@ -8,7 +8,6 @@ use serde_json::from_value;
 use std::fmt::Debug;
 use std::sync::Arc;
 
-#[derive(Clone)]
 pub struct APIRequestContext {
     options: APIOptions,
 }
@@ -24,7 +23,7 @@ impl APIRequestContext {
     }
 
     pub async fn api_request<Response: DeserializeOwned + Debug>(
-        &self,
+        self: Arc<Self>,
         method_name: impl Into<String>,
         form: impl Serialize,
     ) -> APIResult<Response> {
@@ -71,7 +70,7 @@ impl APIRequestContext {
     }
 
     pub async fn api_request_raw(
-        &self,
+        self: Arc<Self>,
         method_name: &'static str,
         params: serde_json::Value,
     ) -> APIResult<MethodResponse> {

@@ -1,18 +1,18 @@
-use std::fmt::Formatter;
 use serde::{Deserialize, Serialize};
+use std::fmt::Formatter;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Schema {
     version: String,
     title: String,
     description: String,
-    methods: Vec<Method>
+    methods: Vec<Method>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Method {
     name: String,
-    parameters: Vec<Parameter>
+    parameters: Vec<Parameter>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -32,7 +32,7 @@ pub struct Items {
     #[serde(rename = "type")]
     rtype: Type,
     #[serde(rename = "enum")]
-    renum: Vec<String>
+    renum: Vec<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

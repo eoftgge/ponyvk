@@ -1,13 +1,12 @@
-use crate::context::APIRequestContext;
 use crate::errors::{APIError, APIResult};
-use crate::types::{responses::APIRequestError, FnErrorHandler};
+use crate::types::{responses::APIRequestError, ArcAPIRequestContext, FnErrorHandler};
 use serde_json::Value;
 use std::collections::HashMap;
 use std::future::Future;
-use std::rc::Rc;
+use std::sync::Arc;
 
 pub struct ErrorHandlerParams {
-    pub api_ctx: APIRequestContext,
+    pub api_ctx: ArcAPIRequestContext,
     pub error: APIRequestError,
 }
 
@@ -35,10 +34,16 @@ impl From<i32> for ErrorHandlerResult {
     }
 }
 
+impl Default for ErrorDispatcher {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl ErrorDispatcher {
     pub fn new() -> Self {
         Self {
-            default_handler_error: Rc::new(|_| {
+            default_handler_error: Arc::new(|_| {
                 Box::pin(async { Ok(ErrorHandlerResult::NoDefaultHandler) })
             }),
             handlers: HashMap::new(),
@@ -51,7 +56,7 @@ impl ErrorDispatcher {
     ) where
         F: Future<Output = APIResult<ErrorHandlerResult>> + 'static + Send,
     {
-        self.default_handler_error = Rc::new(move |err| Box::pin(default_handler_error(err)))
+        self.default_handler_error = Arc::new(move |err| Box::pin(default_handler_error(err)))
     }
 
     pub fn insert_error_handler<F>(
@@ -63,14 +68,14 @@ impl ErrorDispatcher {
     {
         self.handlers.insert(
             error_code,
-            Rc::new(move |err| Box::pin(error_handler(err))),
+            Arc::new(move |err| Box::pin(error_handler(err))),
         );
     }
 
     pub async fn process_error(
         &self,
         error: APIRequestError,
-        api_ctx: APIRequestContext,
+        api_ctx: ArcAPIRequestContext,
     ) -> APIResult<Value> {
         let params = ErrorHandlerParams {
             api_ctx,

@@ -1,5 +1,5 @@
+mod auth;
 pub mod from;
-mod task;
 mod fsm;
 mod keyboards;
-mod auth;
+mod task;
