@@ -1,20 +1,26 @@
 use crate::client::context::ResultState;
 use crate::errors::{APIError, APIResult};
-use crate::options::APIOptions;
 use crate::types::{responses::APIResponse, MethodResponse};
+use options::APIOptions;
 use serde::de::DeserializeOwned;
 use serde::Serialize;
 use serde_json::from_value;
 use std::fmt::Debug;
 use std::sync::Arc;
 
+pub mod error_dispatcher;
+pub mod options;
+
+#[derive(Clone)]
 pub struct APIRequestContext {
-    options: APIOptions,
+    options: Arc<APIOptions>,
 }
 
 impl APIRequestContext {
-    pub fn new(options: APIOptions) -> Arc<Self> {
-        Arc::new(Self { options })
+    pub fn new(options: APIOptions) -> Self {
+        Self {
+            options: Arc::new(options),
+        }
     }
 
     #[inline]
@@ -23,7 +29,7 @@ impl APIRequestContext {
     }
 
     pub async fn api_request<Response: DeserializeOwned + Debug>(
-        self: &Arc<Self>,
+        &self,
         method_name: impl Into<String>,
         form: impl Serialize,
     ) -> APIResult<Response> {
@@ -70,7 +76,7 @@ impl APIRequestContext {
     }
 
     pub async fn api_request_raw(
-        self: &Arc<Self>,
+        &self,
         method_name: &'static str,
         params: serde_json::Value,
     ) -> APIResult<MethodResponse> {

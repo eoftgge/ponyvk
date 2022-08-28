@@ -10,4 +10,5 @@ members = [
     "ponyvk-types",
     "ponyvk-updates",
     "ponyvk-utils",
+    "ponyvk/examples/*"
 ]

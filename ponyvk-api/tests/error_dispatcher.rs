@@ -1,10 +1,10 @@
 use ponyvk_api::api::API;
-use ponyvk_api::error_dispatcher::ErrorHandlerResult;
+use ponyvk_api::context::error_dispatcher::ErrorHandlerResult;
 use ponyvk_api::errors::APIError;
 use ponyvk_api::prelude::SingleGetToken;
 
 #[test]
-fn error_handle() {
+fn test_errors() {
     let token = SingleGetToken {
         access_token: "123123".into(),
     };

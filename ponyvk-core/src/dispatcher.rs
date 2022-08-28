@@ -1,26 +1,39 @@
 use crate::context::Context;
 use crate::errors::CoreResult;
 use crate::middlewares::manager::MiddlewareManager;
-use crate::registrar::base_processor::ProcessorEvent;
+use crate::registrar::base_handler::BaseHandler;
 use crate::responses::caster::ResponsesCasterManager;
-use ponyvk_api::types::ArcAPIRequestContext;
+use ponyvk_api::context::APIRequestContext;
 use ponyvk_updates::Update;
+use ponyvk_utils::di::DependencyMap;
 
 pub struct Dispatcher {
-    api_ctx: ArcAPIRequestContext,
-    handlers: Vec<Box<dyn ProcessorEvent>>,
+    api_ctx: APIRequestContext,
+    handlers: Vec<Box<dyn BaseHandler>>,
     middleware_manager: MiddlewareManager,
     responses_manager: ResponsesCasterManager,
+    di: DependencyMap,
 }
 
 impl Dispatcher {
-    pub fn new(api_ctx: ArcAPIRequestContext) -> Self {
+    pub fn new(api_ctx: APIRequestContext) -> Self {
         Self {
             api_ctx,
             handlers: Vec::new(),
             middleware_manager: MiddlewareManager::new(),
             responses_manager: ResponsesCasterManager::new(),
+            di: DependencyMap::new(),
         }
+    }
+
+    #[inline]
+    pub fn di(&self) -> &DependencyMap {
+        &self.di
+    }
+
+    #[inline]
+    pub fn di_mut(&mut self) -> &mut DependencyMap {
+        &mut self.di
     }
 
     #[inline]
@@ -44,12 +57,12 @@ impl Dispatcher {
     }
 
     #[inline]
-    pub fn add_handler(&mut self, handler: impl ProcessorEvent) {
+    pub fn add_handler(&mut self, handler: impl BaseHandler) {
         self.handlers.push(Box::new(handler));
     }
 
     pub async fn process_event(&self, revent: Update) -> CoreResult<()> {
-        let ctx = Context::new(revent, self.api_ctx.clone());
+        let ctx = Context::new(revent, self.api_ctx.clone(), self.di.clone());
 
         if !self
             .middleware_manager()

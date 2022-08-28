@@ -8,7 +8,7 @@ pub enum APIError {
     HTTP(#[from] HTTPError),
     #[error("Error during de/serialization: {0}")]
     Serde(#[from] serde_json::Error),
-    #[error("[{}] - {}", .0.error_code, .0.error_msg)]
+    #[error("APIError({}) - {}", .0.error_code, .0.error_msg)]
     APIRequest(APIRequestError),
     #[error("Internal error: {0}")]
     Internal(String),

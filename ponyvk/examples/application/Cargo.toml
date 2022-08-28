@@ -1,0 +1,9 @@
+[package]
+name = "application"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+async-trait = "0.1.57"
+ponyvk = { version = "0.2.2", path = "../.." }
+tokio = { version = "1.20.1", features = ["full"] }

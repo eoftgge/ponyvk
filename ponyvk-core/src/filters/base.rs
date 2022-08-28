@@ -10,8 +10,7 @@ pub trait BaseFilter: Send + Sync + 'static {
 
 // implements std::ops
 
-///
-///
+/// commands_filter!() | text_startswith_filter!()
 pub struct OrFilter {
     pub filters: Vec<Box<dyn BaseFilter>>,
 }
@@ -39,8 +38,7 @@ impl BitOr for Box<dyn BaseFilter> {
     }
 }
 
-///
-///
+/// commands_filter!() & from_id_filter!()
 pub struct AndFilter {
     pub filters: Vec<Box<dyn BaseFilter>>,
 }
@@ -68,8 +66,7 @@ impl BitAnd for Box<dyn BaseFilter> {
     }
 }
 
-///
-///
+/// !commands_filter!()
 pub struct NotFilter {
     pub filter: Box<dyn BaseFilter>,
 }

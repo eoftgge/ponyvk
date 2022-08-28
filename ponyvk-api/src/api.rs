@@ -2,25 +2,21 @@ use ponyvk_http::extensions::reqwest::ReqwestHTTPClient;
 
 use crate::client::base::BaseAPIClient;
 use crate::client::default::DefaultAPIClient;
+use crate::context::options::APIOptions;
 use crate::context::APIRequestContext;
-use crate::options::APIOptions;
 use crate::tokens::into::IntoToken;
-use crate::types::ArcAPIRequestContext;
 
 pub struct API {
     default_options: APIOptions,
 }
 
-impl API {
-    pub fn new_with_token(tokens: impl IntoToken) -> Self {
-        Self {
-            default_options: APIOptions::new(
-                tokens,
-                DefaultAPIClient::new(ReqwestHTTPClient::new()),
-            ),
-        }
+impl<T: IntoToken> From<T> for API {
+    fn from(tokens: T) -> Self {
+        Self::new(tokens, DefaultAPIClient::new(ReqwestHTTPClient::new()))
     }
+}
 
+impl API {
     pub fn new(tokens: impl IntoToken, client: impl BaseAPIClient + 'static) -> Self {
         Self {
             default_options: APIOptions::new(tokens, client),
@@ -38,7 +34,7 @@ impl API {
     }
 
     #[inline]
-    pub fn create_context(&self) -> ArcAPIRequestContext {
+    pub fn create_context(&self) -> APIRequestContext {
         APIRequestContext::new(self.default_options.clone())
     }
 }

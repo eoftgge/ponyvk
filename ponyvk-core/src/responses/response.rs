@@ -1,17 +1,29 @@
 use crate::errors::CoreResult;
+use std::any::{Any, TypeId};
 
-type ValueType = dyn std::any::Any + Send + Sync;
+type ValueType = dyn Any + Send + Sync;
 
 pub struct HandlerResponse {
     is_filter: bool,
     is_handler: bool,
-    value: Box<ValueType>,
+    value: Option<Box<ValueType>>,
 }
 
 impl HandlerResponse {
+    pub const HANDLER_NOT_FOUND: CoreResult<Self> = Ok(Self {
+        is_handler: false,
+        is_filter: true,
+        value: None,
+    });
+    pub const FILTER_NOT_PASSED: CoreResult<Self> = Ok(Self {
+        is_handler: true,
+        is_filter: false,
+        value: None,
+    });
+
     #[inline]
-    pub fn from(slf: Self) -> CoreResult<Self> {
-        Ok(slf)
+    pub fn into_result(self) -> CoreResult<Self> {
+        Ok(self)
     }
 
     #[inline]
@@ -19,7 +31,7 @@ impl HandlerResponse {
         Ok(Self {
             is_handler: true,
             is_filter: true,
-            value: Box::new(text.into()),
+            value: Some(Box::new(text.into())),
         })
     }
 
@@ -28,7 +40,7 @@ impl HandlerResponse {
         Ok(Self {
             is_handler: true,
             is_filter: true,
-            value: Box::new(value),
+            value: Some(Box::new(value)),
         })
     }
 
@@ -37,25 +49,7 @@ impl HandlerResponse {
         Ok(Self {
             is_handler: true,
             is_filter: true,
-            value: Box::new(()),
-        })
-    }
-
-    #[inline]
-    pub fn handler_not_found() -> CoreResult<Self> {
-        Ok(Self {
-            is_handler: false,
-            is_filter: true,
-            value: Box::new(()),
-        })
-    }
-
-    #[inline]
-    pub fn filter_not_passed() -> CoreResult<Self> {
-        Ok(Self {
-            is_handler: true,
-            is_filter: false,
-            value: Box::new(()),
+            value: None,
         })
     }
 
@@ -71,6 +65,21 @@ impl HandlerResponse {
 
     #[inline]
     pub fn value(&self) -> &ValueType {
-        &*self.value
+        self.value.as_deref().expect("Field `value` is None")
+    }
+
+    #[inline]
+    pub fn type_id(&self) -> TypeId {
+        if let Some(some) = self.value.as_deref() {
+            return some.type_id();
+        }
+        TypeId::of::<*const ()>()
+    }
+
+    #[inline]
+    pub fn get<T: 'static>(&self) -> &T {
+        self.value()
+            .downcast_ref::<T>()
+            .expect("Don't match types in caster..")
     }
 }

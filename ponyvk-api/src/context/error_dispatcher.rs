@@ -1,12 +1,13 @@
+use crate::context::APIRequestContext;
 use crate::errors::{APIError, APIResult};
-use crate::types::{responses::APIRequestError, ArcAPIRequestContext, FnErrorHandler};
+use crate::types::{responses::APIRequestError, FnErrorHandler};
 use serde_json::Value;
 use std::collections::HashMap;
 use std::future::Future;
 use std::sync::Arc;
 
 pub struct ErrorHandlerParams {
-    pub api_ctx: ArcAPIRequestContext,
+    pub api_ctx: APIRequestContext,
     pub error: APIRequestError,
 }
 
@@ -75,7 +76,7 @@ impl ErrorDispatcher {
     pub async fn process_error(
         &self,
         error: APIRequestError,
-        api_ctx: ArcAPIRequestContext,
+        api_ctx: APIRequestContext,
     ) -> APIResult<Value> {
         let params = ErrorHandlerParams {
             api_ctx,

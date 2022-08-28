@@ -3,12 +3,11 @@ use crate::context::Context;
 use crate::errors::CoreResult;
 use crate::responses::response::HandlerResponse;
 use ponyvk_api::types::BoxFuture;
-use std::any::{Any, TypeId};
+use std::any::TypeId;
 use std::collections::HashMap;
 use std::future::Future;
-use std::sync::Arc;
 
-pub type ResponseCasterHandler = Arc<
+pub type ResponseCasterHandler = Box<
     dyn Fn(HandlerResponse, Context) -> BoxFuture<'static, CoreResult<()>> + 'static + Send + Sync,
 >;
 
@@ -23,7 +22,7 @@ impl ResponsesCasterManager {
             handlers: HashMap::new(),
         };
         caster.add_handler(TypeId::of::<String>(), |result, ctx| async move {
-            let text = result.value().downcast_ref::<String>().unwrap();
+            let text = result.get::<String>();
             ctx.answer(text).await?;
             Ok(())
         });
@@ -36,7 +35,7 @@ impl ResponsesCasterManager {
     {
         self.handlers.insert(
             type_id,
-            Arc::new(move |result, ctx| Box::pin(handler(result, ctx))),
+            Box::new(move |result, ctx| Box::pin(handler(result, ctx))),
         );
     }
 

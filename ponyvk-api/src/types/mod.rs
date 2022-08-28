@@ -3,8 +3,7 @@ pub mod responses;
 
 use crate::client::context::RequestContext;
 use crate::client::sender::SenderRequest;
-use crate::context::APIRequestContext;
-use crate::error_dispatcher::{ErrorHandlerParams, ErrorHandlerResult};
+use crate::context::error_dispatcher::{ErrorHandlerParams, ErrorHandlerResult};
 use crate::errors::APIResult;
 use crate::types::params::RequestParams;
 use std::future::Future;
@@ -23,10 +22,9 @@ pub type SignalCallbackCallable = RequestContextCallable;
 
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 pub type ArcSenderRequest = Arc<dyn SenderRequest>;
-pub type ArcAPIRequestContext = Arc<APIRequestContext>;
 pub(crate) type FnErrorHandler = Arc<
     dyn Fn(ErrorHandlerParams) -> BoxFuture<'static, APIResult<ErrorHandlerResult>> + Send + Sync,
->; // don't clone pointer function, because Arc
+>; // don't clone pointer function therefore Arc
 
 pub enum BotType {
     Bot,

@@ -1,3 +1,4 @@
 mod methods;
-mod objects;
+pub mod objects;
 mod responses;
+pub mod types;

@@ -1,5 +1,5 @@
 use crate::client::base::BaseAPIClient;
-use crate::error_dispatcher::ErrorDispatcher;
+use crate::context::error_dispatcher::ErrorDispatcher;
 use crate::errors::APIResult;
 use crate::tokens::into::IntoToken;
 use crate::tokens::strategy::{GetTokenStrategy, RandomGetTokenStrategy};

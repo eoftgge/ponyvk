@@ -8,6 +8,8 @@ pub enum CoreError {
     API(#[from] APIError),
     #[error("{0}")]
     Updates(#[from] UpdatesError),
+    #[error(transparent)]
+    Other(#[from] anyhow::Error),
 }
 
 pub type CoreResult<T, E = CoreError> = Result<T, E>;

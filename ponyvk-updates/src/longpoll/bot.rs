@@ -2,7 +2,7 @@ use crate::errors::{UpdatesError, UpdatesResult};
 use crate::longpoll::options::LongPollOptions;
 use crate::Update;
 use async_recursion::async_recursion;
-use ponyvk_api::types::ArcAPIRequestContext;
+use ponyvk_api::context::APIRequestContext;
 use ponyvk_http::prelude::{
     http_types::{Body, Method, Request, Url},
     BaseHTTPClient, HTTPError,
@@ -14,20 +14,23 @@ use std::str::FromStr;
 use std::sync::Arc;
 
 pub struct BotLongPoll {
-    api_ctx: ArcAPIRequestContext,
+    api_ctx: APIRequestContext,
     options: LongPollOptions,
     group_id: u64,
     http_client: Arc<dyn BaseHTTPClient>,
 }
 
 impl BotLongPoll {
-    pub async fn new(api_ctx: ArcAPIRequestContext, group_id: u64) -> Self {
-        Self {
+    pub async fn new(api_ctx: APIRequestContext, group_id: u64) -> UpdatesResult<BotLongPoll> {
+        let mut longpoll = Self {
             group_id,
             api_ctx: api_ctx.clone(),
             options: LongPollOptions::new(),
             http_client: api_ctx.options().client().http_client(),
-        }
+        };
+        longpoll.update_data().await?;
+
+        Ok(longpoll)
     }
 
     pub fn http_client(&self) -> &dyn BaseHTTPClient {
@@ -98,7 +101,8 @@ impl BotLongPoll {
     }
 
     async fn update_data(&mut self) -> UpdatesResult<()> {
-        self.api_ctx
+        let response = self
+            .api_ctx
             .api_request::<GroupsGetLongPollServerResponse>(
                 "groups.getLongPollServer",
                 GroupsGetLongPollServerParams {
@@ -106,6 +110,11 @@ impl BotLongPoll {
                 },
             )
             .await?;
+
+        let data_mut = self.options.data_mut();
+        data_mut.key = response.key;
+        data_mut.ts = response.ts;
+        *self.options.url_mut() = response.server;
 
         Ok(())
     }

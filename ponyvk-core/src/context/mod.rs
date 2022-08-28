@@ -1,26 +1,23 @@
 pub mod api;
 pub mod message;
 
-pub mod prelude {}
+pub mod prelude {
+    pub use super::api::Answer;
+    pub use super::message::{GetArgs, ShortCut};
+}
 
+use std::any::Any;
 use ponyvk_api::context::APIRequestContext;
 use ponyvk_updates::Update;
+use ponyvk_utils::di::DependencyMap;
 use std::fmt::Formatter;
 use std::sync::Arc;
 
+#[derive(Clone)]
 pub struct Context {
     event: Arc<Update>, // TODO: support for user and bot
-    api_ctx: Arc<APIRequestContext>,
-}
-
-impl Clone for Context {
-    // TODO: maybe change to derive(Clone)
-    fn clone(&self) -> Self {
-        Self {
-            event: Arc::clone(&self.event),
-            api_ctx: Arc::clone(&self.api_ctx),
-        }
-    }
+    di: DependencyMap,
+    api_ctx: APIRequestContext,
 }
 
 impl std::fmt::Debug for Context {
@@ -30,9 +27,10 @@ impl std::fmt::Debug for Context {
 }
 
 impl Context {
-    pub(crate) fn new(raw_event: Update, api_ctx: Arc<APIRequestContext>) -> Self {
+    pub(crate) fn new(raw_event: Update, api_ctx: APIRequestContext, di: DependencyMap) -> Self {
         Self {
             api_ctx,
+            di,
             event: Arc::new(raw_event),
         }
     }
@@ -41,7 +39,11 @@ impl Context {
         Arc::clone(&self.event)
     }
 
-    pub fn api_ctx(&self) -> Arc<APIRequestContext> {
-        Arc::clone(&self.api_ctx)
+    pub fn api_ctx(&self) -> &APIRequestContext {
+        &self.api_ctx
+    }
+
+    pub fn data<T: Any + Send + Sync>(&self) -> Arc<T> {
+        self.di.get::<T>()
     }
 }
