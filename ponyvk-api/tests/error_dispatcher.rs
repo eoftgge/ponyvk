@@ -1,14 +1,10 @@
 use ponyvk_api::api::API;
 use ponyvk_api::context::error_dispatcher::ErrorHandlerResult;
 use ponyvk_api::errors::APIError;
-use ponyvk_api::prelude::SingleGetToken;
 
 #[test]
 fn test_errors() {
-    let token = SingleGetToken {
-        access_token: "123123".into(),
-    };
-    let mut api = API::new_with_token(token);
+    let mut api = API::from(env!("BOT_TOKEN"));
     api.default_options_mut()
         .error_dispatcher_mut()
         .insert_error_handler(5, |p| async move {

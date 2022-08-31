@@ -1,9 +1,8 @@
 use crate::errors::HTTPResult;
 use async_trait::async_trait;
-use dyn_clone::{clone_trait_object, DynClone};
 use http_types::{Request, Response};
 
-/// ## Customizable http client
+/// ## Customizable HTTP client
 /// Examples:
 /// ```rs
 /// pub struct ExampleHTTPClient {
@@ -18,8 +17,6 @@ use http_types::{Request, Response};
 /// }
 /// ```
 #[async_trait]
-pub trait BaseHTTPClient: DynClone + Send + Sync + 'static {
+pub trait BaseHTTPClient: Send + Sync + 'static {
     async fn send(&self, request: Request) -> HTTPResult<Response>;
 }
-
-clone_trait_object!(BaseHTTPClient);

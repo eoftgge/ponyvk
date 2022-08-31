@@ -18,7 +18,7 @@ pub enum APIError {
 
 impl From<HTError> for APIError {
     fn from(err: HTError) -> Self {
-        Self::HTTP(HTTPError::InvalidType(err))
+        Self::HTTP(HTTPError::HTTP(err))
     }
 }
 

@@ -9,19 +9,9 @@ pub struct ReqwestHTTPClient {
     client: Client,
 }
 
-impl BaseHTTPError for reqwest::Error {
-    fn status(&self) -> http_types::StatusCode {
-        match self.status() {
-            Some(reqwest::StatusCode::OK) => http_types::StatusCode::Ok,
-            Some(reqwest::StatusCode::BAD_GATEWAY) => http_types::StatusCode::BadGateway,
-            Some(reqwest::StatusCode::BAD_REQUEST) => http_types::StatusCode::BadRequest,
-            Some(reqwest::StatusCode::NOT_FOUND) => http_types::StatusCode::NotFound,
-            _ => http_types::StatusCode::NotImplemented,
-        }
-    }
-
-    fn msg(&self) -> String {
-        self.to_string()
+impl From<Client> for ReqwestHTTPClient {
+    fn from(client: Client) -> Self {
+        Self { client }
     }
 }
 
@@ -31,17 +21,13 @@ impl ReqwestHTTPClient {
             client: Client::new(),
         }
     }
-
-    pub fn from(client: Client) -> Self {
-        Self { client }
-    }
 }
 
 #[async_trait]
 impl BaseHTTPClient for ReqwestHTTPClient {
     async fn send(&self, request: http_types::Request) -> HTTPResult<http_types::Response> {
         let request = reqwest::Request::try_from_async(NewTypeRequest(request)).await?;
-        let response = self.client.execute(request).await?;
+        let response = self.client.execute(request).await.map_err(http_types::Error::from)?;
 
         http_types::Response::try_from_async(NewTypeResponse(response)).await
     }
@@ -54,27 +40,27 @@ impl AsyncTryFrom<NewTypeRequest> for reqwest::Request {
     type Error = HTTPError;
 
     async fn try_from_async(value: NewTypeRequest) -> Result<Self, Self::Error> {
-        let mut from_req = value.0;
+        let mut value = value.0;
 
-        let method = reqwest::Method::from_str(from_req.method().as_ref())
+        let method = reqwest::Method::from_str(value.method().as_ref())
             .map_err(|_| HTTPError::InvalidMethod)?;
-        let url =
-            reqwest::Url::from_str(from_req.url().as_str()).map_err(|_| HTTPError::ParseUrl)?;
-        let mut to_req = reqwest::Request::new(method, url);
-        let headers = to_req.headers_mut();
+        let url = reqwest::Url::from_str(value.url().as_str())
+            .map_err(|_| HTTPError::ParseUrl)?;
+        let mut request = reqwest::Request::new(method, url);
+        let headers = request.headers_mut();
 
-        for (name, value) in from_req.iter() {
+        for (header_name, header_value) in value.iter() {
             headers.append(
-                reqwest::header::HeaderName::try_from(name.as_str())
-                    .expect("Parsing in headers is failed"),
-                reqwest::header::HeaderValue::from_str(value.as_str())
-                    .expect("Parsing in headers is failed"),
+                reqwest::header::HeaderName::from_str(header_name.as_str())
+                    .unwrap(),
+                reqwest::header::HeaderValue::from_str(header_value.as_str())
+                    .unwrap(),
             );
         }
 
-        *to_req.body_mut() = Some(reqwest::Body::from(from_req.body_string().await?));
+        *request.body_mut() = Some(reqwest::Body::from(value.body_bytes().await?));
 
-        Ok(to_req)
+        Ok(request)
     }
 }
 
@@ -85,26 +71,19 @@ impl AsyncTryFrom<NewTypeResponse> for http_types::Response {
     type Error = HTTPError;
 
     async fn try_from_async(value: NewTypeResponse) -> Result<Self, Self::Error> {
-        let from_res = value.0;
-        let mut to_res = http_types::Response::new(from_res.status().as_u16());
+        let value = value.0;
+        let mut response = http_types::Response::new(value.status().as_u16());
+        response.set_version(Some(http_types::Version::Http1_1));
 
-        for (name, value) in from_res.headers() {
-            to_res.append_header(
-                http_types::headers::HeaderName::from(name.as_str()),
-                unsafe {
-                    // SAFETY: bytes to bytes converting
-                    http_types::headers::HeaderValue::from_bytes_unchecked(
-                        value.as_bytes().to_vec(),
-                    )
-                },
+        for (header_name, header_value) in value.headers() {
+            response.append_header(
+                header_name.as_str(),
+                http_types::headers::HeaderValue::from_str(header_value.to_str().unwrap()).unwrap()
             );
         }
 
-        to_res.set_version(Some(http_types::Version::Http1_1));
-        to_res.set_body(http_types::Body::from_bytes(
-            from_res.bytes().await?.to_vec(),
-        ));
+        response.set_body(value.text().await.map_err(http_types::Error::from)?);
 
-        Ok(to_res)
+        Ok(response)
     }
 }

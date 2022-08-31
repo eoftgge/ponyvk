@@ -3,7 +3,7 @@ use async_trait::async_trait;
 use ponyvk_utils::from::AsyncTryFrom;
 use std::convert::TryInto;
 use std::str::FromStr;
-use surf::{Client, Config, Response};
+use surf::{Client, Config};
 
 #[derive(Clone, Default)]
 pub struct SurfHTTPClient {
@@ -39,19 +39,19 @@ impl AsyncTryFrom<NewTypeRequest> for surf::Request {
     type Error = HTTPError;
 
     async fn try_from_async(value: NewTypeRequest) -> Result<Self, Self::Error> {
-        let mut from_req = value.0;
-        let method = surf::http::Method::from_str(&*from_req.method().to_string())
+        let mut value = value.0;
+        let method = surf::http::Method::from_str(&*value.method().to_string())
             .map_err(|_| HTTPError::InvalidMethod)?;
         let url =
-            surf::Url::from_str(&*from_req.url().to_string()).map_err(|_| HTTPError::ParseUrl)?;
+            surf::Url::from_str(&*value.url().to_string()).map_err(|_| HTTPError::ParseUrl)?;
 
         let mut builder = surf::RequestBuilder::new(method, url);
 
-        for (name, value) in from_req.iter() {
+        for (name, value) in value.iter() {
             builder = builder.header(name.as_str(), value.as_str());
         }
 
-        Ok(builder.body(from_req.body_string().await?).build())
+        Ok(builder.body(value.body_string().await?).build())
     }
 }
 
@@ -62,22 +62,18 @@ impl AsyncTryFrom<NewTypeResponse> for http_types::Response {
     type Error = HTTPError;
 
     async fn try_from_async(value: NewTypeResponse) -> Result<Self, Self::Error> {
-        let mut from_res = value.0;
-        let mut to_res = http_types::Response::new(
-            from_res
-                .status()
-                .to_string()
-                .parse::<u16>()
-                .map_err(|_| HTTPError::ParseStatusCode)?,
+        let mut value = value.0;
+        let mut response = http_types::Response::new(
+            value.status() as u16
         );
 
-        for (name, values) in from_res.iter() {
-            to_res.append_header(name.as_str(), values.as_str())
+        for (name, values) in value.iter() {
+            response.append_header(name.as_str(), values.as_str())
         }
 
-        to_res.set_version(Some(http_types::Version::Http1_1));
-        to_res.set_body(http_types::Body::from_bytes(from_res.body_bytes().await?));
+        response.set_version(Some(http_types::Version::Http1_1));
+        response.set_body(http_types::Body::from_bytes(value.body_bytes().await.map_err(http_types::Error::from)?));
 
-        Ok(to_res)
+        Ok(response)
     }
 }

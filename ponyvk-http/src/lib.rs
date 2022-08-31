@@ -4,7 +4,7 @@ pub mod extensions;
 
 pub mod prelude {
     pub use crate::base::BaseHTTPClient;
-    pub use crate::errors::{BaseHTTPError, HTTPError, HTTPResult};
+    pub use crate::errors::{HTTPError, HTTPResult};
     pub use http_types;
 }
 
