@@ -26,7 +26,7 @@ impl BotLongPoll {
             group_id,
             api_ctx: api_ctx.clone(),
             options: LongPollOptions::new(),
-            http_client: api_ctx.options().client().http_client(),
+            http_client: api_ctx.options().get_client().http_client(),
         };
         longpoll.update_data().await?;
 

@@ -23,8 +23,7 @@ impl BaseHandlerImplement for TestHandler {
     }
 
     async fn execute(&self, ctx: Context) -> CoreResult<HandlerResponse> {
-        let text = ctx.data::<String>();
-        ctx.answer(&**text).await?;
+        ctx.answer("PONG").await?;
         HandlerResponse::ok()
     }
 }
@@ -40,7 +39,6 @@ async fn main() -> CoreResult<()> {
 
     let mut dp = Dispatcher::new(api_ctx.clone());
     dp.add_handler(implements);
-    dp.di_mut().insert("fag".to_string());
 
     let bot = BotLongPollExtension::new(dp, lp);
     bot.run_polling().await;

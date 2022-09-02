@@ -16,7 +16,7 @@ pub enum UpdatesError {
 
 impl From<ponyvk_http::prelude::http_types::Error> for UpdatesError {
     fn from(err: ponyvk_http::prelude::http_types::Error) -> Self {
-        Self::HTTP(HTTPError::InvalidType(err))
+        Self::HTTP(HTTPError::HTTP(err))
     }
 }
 

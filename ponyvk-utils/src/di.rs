@@ -39,7 +39,7 @@ impl DependencyMap {
     pub fn remove<T: Any + Send + Sync>(&mut self) {
         self.map.remove(&TypeId::of::<T>());
     }
-    
+
     pub fn get<T: Any + Send + Sync>(&self) -> Arc<T> {
         self.map
             .get(&TypeId::of::<T>())

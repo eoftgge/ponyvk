@@ -6,10 +6,10 @@ pub mod prelude {
     pub use super::message::{GetArgs, ShortCut};
 }
 
-use std::any::Any;
 use ponyvk_api::context::APIRequestContext;
 use ponyvk_updates::Update;
 use ponyvk_utils::di::DependencyMap;
+use std::any::Any;
 use std::fmt::Formatter;
 use std::sync::Arc;
 

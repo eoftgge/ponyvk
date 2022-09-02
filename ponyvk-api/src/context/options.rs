@@ -23,7 +23,7 @@ impl std::fmt::Debug for APIOptions {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         write!(
             f,
-            "APIOptions(version: {}, language: {})",
+            "APIOptions {{ \n\tversion: {}, \n\tlanguage: {} \n}}",
             self.version, self.language
         )
     }
@@ -62,7 +62,7 @@ impl APIOptions {
     }
 
     #[inline]
-    pub fn client(&self) -> &dyn BaseAPIClient {
+    pub fn get_client(&self) -> &dyn BaseAPIClient {
         &**self
             .clients
             .choose(&mut rand::thread_rng())
@@ -70,7 +70,7 @@ impl APIOptions {
     }
 
     #[inline]
-    pub async fn token(&self) -> AccessToken {
+    pub async fn get_token(&self) -> AccessToken {
         self.strategy.get_token(&self.tokens).await
     }
 

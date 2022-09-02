@@ -33,8 +33,8 @@ impl APIRequestContext {
         method_name: impl Into<String>,
         form: impl Serialize,
     ) -> APIResult<Response> {
-        let client = self.options().client();
-        let token = self.options().token().await;
+        let client = self.options().get_client();
+        let token = self.options().get_token().await;
         let params = self.options().create_request_params(form, token)?;
         let mut ctx = client.create_request(method_name.into(), params);
         ctx.send_request().await?;

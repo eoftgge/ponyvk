@@ -105,11 +105,11 @@ impl RequestContext {
         let method_name = self
             .method_name
             .take()
-            .ok_or_else(|| APIError::from("Fields `method_name` is invalid"))?;
+            .expect("Excepted field `self.method_name`");
         let request_params = self
             .request_params
             .take()
-            .ok_or_else(|| APIError::from("Fields `request_params` is invalid"))?;
+            .expect("Excepted field `self.request_params`");
 
         let result = self.request_sender.send(method_name, request_params).await;
 

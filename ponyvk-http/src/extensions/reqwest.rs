@@ -27,7 +27,11 @@ impl ReqwestHTTPClient {
 impl BaseHTTPClient for ReqwestHTTPClient {
     async fn send(&self, request: http_types::Request) -> HTTPResult<http_types::Response> {
         let request = reqwest::Request::try_from_async(NewTypeRequest(request)).await?;
-        let response = self.client.execute(request).await.map_err(http_types::Error::from)?;
+        let response = self
+            .client
+            .execute(request)
+            .await
+            .map_err(http_types::Error::from)?;
 
         http_types::Response::try_from_async(NewTypeResponse(response)).await
     }
@@ -44,17 +48,14 @@ impl AsyncTryFrom<NewTypeRequest> for reqwest::Request {
 
         let method = reqwest::Method::from_str(value.method().as_ref())
             .map_err(|_| HTTPError::InvalidMethod)?;
-        let url = reqwest::Url::from_str(value.url().as_str())
-            .map_err(|_| HTTPError::ParseUrl)?;
+        let url = reqwest::Url::from_str(value.url().as_str()).map_err(|_| HTTPError::ParseUrl)?;
         let mut request = reqwest::Request::new(method, url);
         let headers = request.headers_mut();
 
         for (header_name, header_value) in value.iter() {
             headers.append(
-                reqwest::header::HeaderName::from_str(header_name.as_str())
-                    .unwrap(),
-                reqwest::header::HeaderValue::from_str(header_value.as_str())
-                    .unwrap(),
+                reqwest::header::HeaderName::from_str(header_name.as_str()).unwrap(),
+                reqwest::header::HeaderValue::from_str(header_value.as_str()).unwrap(),
             );
         }
 
@@ -78,7 +79,7 @@ impl AsyncTryFrom<NewTypeResponse> for http_types::Response {
         for (header_name, header_value) in value.headers() {
             response.append_header(
                 header_name.as_str(),
-                http_types::headers::HeaderValue::from_str(header_value.to_str().unwrap()).unwrap()
+                http_types::headers::HeaderValue::from_str(header_value.to_str().unwrap()).unwrap(),
             );
         }
 

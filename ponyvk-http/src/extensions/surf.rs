@@ -63,16 +63,16 @@ impl AsyncTryFrom<NewTypeResponse> for http_types::Response {
 
     async fn try_from_async(value: NewTypeResponse) -> Result<Self, Self::Error> {
         let mut value = value.0;
-        let mut response = http_types::Response::new(
-            value.status() as u16
-        );
+        let mut response = http_types::Response::new(value.status() as u16);
 
         for (name, values) in value.iter() {
             response.append_header(name.as_str(), values.as_str())
         }
 
         response.set_version(Some(http_types::Version::Http1_1));
-        response.set_body(http_types::Body::from_bytes(value.body_bytes().await.map_err(http_types::Error::from)?));
+        response.set_body(http_types::Body::from_bytes(
+            value.body_bytes().await.map_err(http_types::Error::from)?,
+        ));
 
         Ok(response)
     }
