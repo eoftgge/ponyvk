@@ -4,5 +4,7 @@ target
 Cargo.lock
 .env
 ponyvk-schemas
+ponyvk-pcodegen
+ponyvk-codegen/schemas
 poetry.lock
 pyproject.toml

@@ -8,6 +8,14 @@ pub struct TextFilter {
     pub text: String,
 }
 
+impl TextFilter {
+    pub fn new(text: impl Into<String>) -> Box<Self> {
+        Box::new(Self {
+            text: text.into()
+        })
+    }
+}
+
 #[async_trait]
 impl BaseFilter for TextFilter {
     async fn check(&self, ctx: Context) -> CoreResult<bool> {

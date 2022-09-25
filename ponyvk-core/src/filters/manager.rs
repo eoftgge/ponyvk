@@ -9,9 +9,7 @@ pub struct FilterManager {
 
 impl FilterManager {
     pub fn new() -> Self {
-        Self {
-            filters: Vec::new(),
-        }
+        Self::default()
     }
 
     pub fn add_box_dyn_filter(&mut self, filter: Box<dyn BaseFilter>) {

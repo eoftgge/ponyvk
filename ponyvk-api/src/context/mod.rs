@@ -5,27 +5,40 @@ use options::APIOptions;
 use serde::de::DeserializeOwned;
 use serde::Serialize;
 use serde_json::from_value;
-use std::fmt::Debug;
+use std::fmt::{Debug, Formatter};
 use std::sync::Arc;
 
 pub mod error_dispatcher;
 pub mod options;
 
-#[derive(Clone)]
 pub struct APIRequestContext {
     options: Arc<APIOptions>,
+}
+
+impl Debug for APIRequestContext {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        write!(f, "APIRequestContext {{ /* private fields */ }}")
+    }
+}
+
+impl Clone for APIRequestContext {
+    fn clone(&self) -> Self {
+        Self {
+            options: Arc::clone(&self.options)
+        }
+    }
 }
 
 impl APIRequestContext {
     pub fn new(options: APIOptions) -> Self {
         Self {
-            options: Arc::new(options),
+            options: Arc::new(options)
         }
     }
 
     #[inline]
     pub fn options(&self) -> &APIOptions {
-        &self.options
+        &*self.options
     }
 
     pub async fn api_request<Response: DeserializeOwned + Debug>(

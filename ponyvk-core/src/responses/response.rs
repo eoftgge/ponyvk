@@ -20,6 +20,11 @@ impl HandlerResponse {
         is_filter: false,
         value: None,
     });
+    pub const OK: CoreResult<Self> = Ok(Self {
+        is_handler: true,
+        is_filter: true,
+        value: None
+    });
 
     #[inline]
     pub fn into_result(self) -> CoreResult<Self> {
@@ -45,15 +50,6 @@ impl HandlerResponse {
     }
 
     #[inline]
-    pub fn ok() -> CoreResult<Self> {
-        Ok(Self {
-            is_handler: true,
-            is_filter: true,
-            value: None,
-        })
-    }
-
-    #[inline]
     pub fn is_filter(&self) -> bool {
         self.is_filter
     }
@@ -73,7 +69,7 @@ impl HandlerResponse {
         if let Some(some) = self.value.as_deref() {
             return some.type_id();
         }
-        TypeId::of::<*const ()>()
+        TypeId::of::<()>()
     }
 
     #[inline]

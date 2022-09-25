@@ -1,6 +1,8 @@
+// thx to teloxide
+
 use std::any::{Any, TypeId};
 use std::collections::HashMap;
-use std::fmt::Write;
+use std::fmt::{Formatter, Write};
 use std::sync::Arc;
 
 type ValueType = dyn Any + Send + Sync + 'static;
@@ -11,12 +13,17 @@ pub struct DependencyInner {
     pub(crate) inner: Arc<ValueType>,
 }
 
-#[derive(Default, Clone)]
+impl std::fmt::Debug for DependencyInner {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        write!(f, "DependencyInner({})", self.typename)
+    }
+}
+
+#[derive(Default, Clone, Debug)]
 pub struct DependencyMap {
     map: HashMap<TypeId, DependencyInner>,
 }
 
-// thx to teloxide
 impl DependencyMap {
     pub fn new() -> Self {
         Self::default()

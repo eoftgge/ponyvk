@@ -25,6 +25,14 @@ impl ImplementHandlers {
         }
     }
 
+    pub fn filter_manager(&self) -> &FilterManager {
+        &self.filter_manager
+    }
+
+    pub fn filter_manager_mut(&mut self) -> &mut FilterManager {
+        &mut self.filter_manager
+    }
+
     pub fn add_handler(&mut self, handler: impl BaseHandlerImplement) {
         self.handlers.push(Box::new(handler));
     }
@@ -40,7 +48,7 @@ impl BaseHandler for ImplementHandlers {
             return handler.execute(ctx.clone()).await;
         }
 
-        HandlerResponse::FILTER_NOT_PASSED
+        HandlerResponse::HANDLER_NOT_FOUND
     }
 
     async fn is_suitable(&self, ctx: Context) -> CoreResult<bool> {

@@ -52,6 +52,11 @@ impl APIOptions {
     }
 
     #[inline]
+    pub fn strategy_mut(&mut self) -> &mut dyn GetTokenStrategy {
+        &mut *self.strategy
+    }
+
+    #[inline]
     pub fn add_client(&mut self, client: impl BaseAPIClient) {
         self.clients.push(Box::new(client));
     }
