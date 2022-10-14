@@ -1,4 +1,4 @@
-use ponyvk_http::prelude::BaseHTTPClient;
+use ponyvk_http::prelude::TraitHTTPClient;
 
 #[tokio::test]
 async fn test_send() {

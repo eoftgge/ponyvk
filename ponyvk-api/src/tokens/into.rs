@@ -1,5 +1,5 @@
-use std::sync::Arc;
 use crate::tokens::token::{BaseGetToken, SingleGetToken};
+use std::sync::Arc;
 
 pub trait IntoToken {
     fn into_token(self) -> Arc<dyn BaseGetToken>;

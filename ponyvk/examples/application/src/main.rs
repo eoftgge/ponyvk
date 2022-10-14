@@ -60,7 +60,8 @@ async fn main() -> CoreResult<()> {
     implements.add_handler(TestHandler);
 
     let mut router = Router::new();
-    router.add_handler_like_fn(TextFilter::new("/kek").to() | TextFilter::new("/lol").to(), |ctx| async move {
+    let filter = TextFilter::new("/kek").to() | TextFilter::new("/lol").to();
+    router.add_handler_like_fn(filter, |ctx| async move {
         ctx.api_ctx()
             .messages()
             .send()

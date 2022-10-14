@@ -15,7 +15,7 @@ pub enum ResultContext {
     Nothing,
     Success(MethodResponse),
     UnhandledError(APIError),
-    HandledError(Option<MethodResponse>)
+    HandledError(Option<MethodResponse>),
 }
 
 #[derive(Hash, Eq, PartialEq)]

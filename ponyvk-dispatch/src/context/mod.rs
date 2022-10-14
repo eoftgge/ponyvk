@@ -12,7 +12,6 @@ use ponyvk_utils::di::DependencyMap;
 use std::any::Any;
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
 
 #[derive(Clone, Debug)]
 pub struct Context {
@@ -20,29 +19,17 @@ pub struct Context {
     dependency: Arc<DependencyMap>,
     api_ctx: APIRequestContext,
     data: HashMap<&'static str, String>,
-    instant: Instant,
 }
 
 impl Context {
     #[inline]
-    pub fn new(
-        instant: Instant,
-        raw_event: Update,
-        api_ctx: APIRequestContext,
-        dependency: DependencyMap,
-    ) -> Self {
+    pub fn new(raw_event: Update, api_ctx: APIRequestContext, dependency: DependencyMap) -> Self {
         Self {
             api_ctx,
-            instant,
             data: HashMap::new(),
             dependency: Arc::new(dependency),
             event: Arc::new(raw_event),
         }
-    }
-
-    #[inline]
-    pub fn elapsed(&self) -> Duration {
-        self.instant.elapsed()
     }
 
     #[inline]

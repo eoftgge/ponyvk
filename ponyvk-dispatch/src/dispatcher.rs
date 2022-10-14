@@ -8,97 +8,91 @@ use ponyvk_updates::Update;
 use ponyvk_utils::di::DependencyMap;
 
 pub struct Dispatcher {
-	api_ctx: APIRequestContext,
-	handlers: Vec<Box<dyn TraitHandler>>,
-	middleware_manager: MiddlewareManager,
-	responses_manager: ResponsesCasterManager,
-	dependency: DependencyMap,
+    api_ctx: APIRequestContext,
+    handlers: Vec<Box<dyn TraitHandler>>,
+    middleware_manager: MiddlewareManager,
+    responses_manager: ResponsesCasterManager,
+    dependency: DependencyMap,
 }
 
 impl Dispatcher {
-	pub fn new(api_ctx: APIRequestContext) -> Self {
-		Self {
-			api_ctx,
-			handlers: Vec::new(),
-			middleware_manager: MiddlewareManager::new(),
-			responses_manager: ResponsesCasterManager::new(),
-			dependency: DependencyMap::new(),
-		}
-	}
+    pub fn new(api_ctx: APIRequestContext) -> Self {
+        Self {
+            api_ctx,
+            handlers: Vec::new(),
+            middleware_manager: MiddlewareManager::new(),
+            responses_manager: ResponsesCasterManager::new(),
+            dependency: DependencyMap::new(),
+        }
+    }
 
-	#[inline]
-	pub fn dependency(&self) -> &DependencyMap {
-		&self.dependency
-	}
+    #[inline]
+    pub fn dependency(&self) -> &DependencyMap {
+        &self.dependency
+    }
 
-	#[inline]
-	pub fn dependency_mut(&mut self) -> &mut DependencyMap {
-		&mut self.dependency
-	}
+    #[inline]
+    pub fn dependency_mut(&mut self) -> &mut DependencyMap {
+        &mut self.dependency
+    }
 
-	#[inline]
-	pub fn middleware_manager(&self) -> &MiddlewareManager {
-		&self.middleware_manager
-	}
+    #[inline]
+    pub fn middleware_manager(&self) -> &MiddlewareManager {
+        &self.middleware_manager
+    }
 
-	#[inline]
-	pub fn middleware_manager_mut(&mut self) -> &mut MiddlewareManager {
-		&mut self.middleware_manager
-	}
+    #[inline]
+    pub fn middleware_manager_mut(&mut self) -> &mut MiddlewareManager {
+        &mut self.middleware_manager
+    }
 
-	#[inline]
-	pub(self) fn responses_manager(&self) -> &ResponsesCasterManager {
-		&self.responses_manager
-	}
+    #[inline]
+    pub(self) fn responses_manager(&self) -> &ResponsesCasterManager {
+        &self.responses_manager
+    }
 
-	#[inline]
-	pub fn responses_manager_mut(&mut self) -> &mut ResponsesCasterManager {
-		&mut self.responses_manager
-	}
+    #[inline]
+    pub fn responses_manager_mut(&mut self) -> &mut ResponsesCasterManager {
+        &mut self.responses_manager
+    }
 
-	#[inline]
-	pub fn add_handler(&mut self, handler: impl TraitHandler) {
-		self.handlers.push(Box::new(handler));
-	}
+    #[inline]
+    pub fn add_handler(&mut self, handler: impl TraitHandler) {
+        self.handlers.push(Box::new(handler));
+    }
 
-	pub async fn process_event(&self, revent: Update) -> CoreResult<()> {
-		let instant = std::time::Instant::now();
-		let ctx = Context::new(
-			instant,
-			revent,
-			self.api_ctx.clone(),
-			self.dependency.clone(),
-		);
+    pub async fn process_event(&self, revent: Update) -> CoreResult<()> {
+        let ctx = Context::new(revent, self.api_ctx.clone(), self.dependency.clone());
 
-		if !self
-			.middleware_manager()
-			.execute_pre_process_event(ctx.clone())
-			.await?
-		{
-			return Ok(());
-		}
+        if !self
+            .middleware_manager()
+            .execute_pre_process_event(ctx.clone())
+            .await?
+        {
+            return Ok(());
+        }
 
-		for handler in &self.handlers {
-			if handler.is_suitable(ctx.clone()).await? {
-				let response = handler.process_event(ctx.clone()).await?;
+        for handler in &self.handlers {
+            if handler.is_suitable(ctx.clone()).await? {
+                let response = handler.process_event(ctx.clone()).await?;
 
-				if !response.is_handler() {
-					continue;
-				}
+                if !response.is_handler() {
+                    continue;
+                }
 
-				self.responses_manager().cast(response, ctx.clone()).await?;
+                self.responses_manager().cast(response, ctx.clone()).await?;
 
-				self.middleware_manager()
-					.execute_post_process_event(ctx.clone())
-					.await?;
+                self.middleware_manager()
+                    .execute_post_process_event(ctx.clone())
+                    .await?;
 
-				return Ok(());
-			}
-		}
+                return Ok(());
+            }
+        }
 
-		self.middleware_manager()
-			.execute_post_process_event(ctx)
-			.await?;
-		Ok(())
-	}
+        self.middleware_manager()
+            .execute_post_process_event(ctx)
+            .await?;
+        Ok(())
+    }
 }

@@ -37,8 +37,9 @@ impl APIRequestContext {
         &*self.options
     }
 
-    pub fn handle_response<Response>(&self, ctx: RequestContext) -> APIResult<APIResponse<Response>> where
-        Response: DeserializeOwned + Debug
+    pub fn handle_response<Response>(&self, ctx: RequestContext) -> APIResult<APIResponse<Response>>
+    where
+        Response: DeserializeOwned + Debug,
     {
         let result: APIResponse<Response> = match ctx.result {
             ResultContext::UnhandledError(error) => return Err(error),
@@ -49,7 +50,7 @@ impl APIRequestContext {
                 from_value(error_data)?
             }
             ResultContext::Success(response) => from_value(response)?,
-            _ => panic!("..")
+            _ => panic!(".."),
         };
         Ok(result)
     }
@@ -77,8 +78,10 @@ impl APIRequestContext {
                     return Ok(from_value(response)?);
                 }
                 Err(APIError::APIRequest(error))
-            },
-            APIResponse::ExecuteErrors(_) => Err(APIError::from("The API responded with neither a response nor an error!")),
+            }
+            APIResponse::ExecuteErrors(_) => Err(APIError::from(
+                "The API responded with neither a response nor an error!",
+            )),
         }
     }
 

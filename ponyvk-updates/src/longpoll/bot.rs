@@ -5,7 +5,7 @@ use async_recursion::async_recursion;
 use ponyvk_api::context::APIRequestContext;
 use ponyvk_http::prelude::{
     http_types::{Body, Method, Request, Url},
-    TraitHTTPClient, HTTPError,
+    HTTPError, TraitHTTPClient,
 };
 use ponyvk_types::params::groups::GroupsGetLongPollServerParams;
 use ponyvk_types::responses::groups::GroupsGetLongPollServerResponse;

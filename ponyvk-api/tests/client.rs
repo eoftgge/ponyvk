@@ -1,3 +1,4 @@
+use ponyvk_api::client::context::ResultContext;
 use ponyvk_api::client::default::DefaultAPIClient;
 use ponyvk_api::client::traits::TraitAPIClient;
 use ponyvk_api::types::MethodParams;
@@ -20,9 +21,12 @@ async fn test_client() {
 
     request.send_request().await.unwrap();
 
-    let data = request.result.data.unwrap();
-    let response = data["response"][0].as_object().unwrap();
-    assert_eq!(response["first_name"], "Pavel");
-    assert_eq!(response["last_name"], "Durov");
-    assert_eq!(response["id"], 1);
+    if let ResultContext::Success(response) = request.result {
+        let response = response["response"][0].as_object().unwrap();
+        assert_eq!(response["first_name"], "Pavel");
+        assert_eq!(response["last_name"], "Durov");
+        assert_eq!(response["id"], 1);
+    } else {
+        assert!(false);
+    }
 }

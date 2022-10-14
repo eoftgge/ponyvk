@@ -1,9 +1,9 @@
-use std::sync::Arc;
 use crate::tokens::token::BaseGetToken;
 use crate::types::AccessToken;
 use crate::utils::std_rng;
 use async_trait::async_trait;
 use rand::seq::SliceRandom;
+use std::sync::Arc;
 
 #[async_trait]
 pub trait GetTokenStrategy: Send + Sync + 'static {
