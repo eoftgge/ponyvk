@@ -24,7 +24,7 @@ impl ReqwestHTTPClient {
 }
 
 #[async_trait]
-impl BaseHTTPClient for ReqwestHTTPClient {
+impl TraitHTTPClient for ReqwestHTTPClient {
     async fn send(&self, request: http_types::Request) -> HTTPResult<http_types::Response> {
         let request = reqwest::Request::try_from_async(NewTypeRequest(request)).await?;
         let response = self

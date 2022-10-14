@@ -1,10 +1,10 @@
 use crate::context::Context;
 use crate::errors::CoreResult;
-use crate::filters::base::BaseFilter;
+use crate::filters::traits::TraitFilter;
 
 #[derive(Default)]
 pub struct FilterManager {
-    filters: Vec<Box<dyn BaseFilter>>,
+    filters: Vec<Box<dyn TraitFilter>>,
 }
 
 impl FilterManager {
@@ -12,11 +12,11 @@ impl FilterManager {
         Self::default()
     }
 
-    pub fn add_box_dyn_filter(&mut self, filter: Box<dyn BaseFilter>) {
+    pub fn add_box_dyn_filter(&mut self, filter: Box<dyn TraitFilter>) {
         self.filters.push(filter);
     }
 
-    pub fn add_filter(&mut self, filter: impl BaseFilter) {
+    pub fn add_filter(&mut self, filter: impl TraitFilter) {
         self.filters.push(Box::new(filter));
     }
 

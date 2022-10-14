@@ -4,7 +4,7 @@ use async_trait::async_trait;
 use std::ops::{BitAnd, BitOr, Not};
 
 #[async_trait]
-pub trait BaseFilter: Send + Sync + 'static {
+pub trait TraitFilter: Send + Sync + 'static {
     async fn check(&self, ctx: Context) -> CoreResult<bool>;
 }
 
@@ -12,73 +12,65 @@ pub trait BaseFilter: Send + Sync + 'static {
 
 /// commands_filter!() | text_startswith_filter!()
 pub struct OrFilter {
-    pub filters: Vec<Box<dyn BaseFilter>>,
+    first: Box<dyn TraitFilter>,
+    last: Box<dyn TraitFilter>,
 }
 
 #[async_trait]
-impl BaseFilter for OrFilter {
+impl TraitFilter for OrFilter {
     async fn check(&self, ctx: Context) -> CoreResult<bool> {
-        for filter in self.filters.iter() {
-            if filter.check(ctx.clone()).await? {
-                return Ok(true);
-            }
-        }
-
-        Ok(false)
+        Ok(self.first.check(ctx.clone()).await? || self.last.check(ctx).await?)
     }
 }
 
-impl BitOr for Box<dyn BaseFilter> {
+impl BitOr for Box<dyn TraitFilter> {
     type Output = Box<OrFilter>;
 
     fn bitor(self, rhs: Self) -> Self::Output {
         Box::new(OrFilter {
-            filters: vec![self, rhs],
+            first: self,
+            last: rhs,
         })
     }
 }
 
 /// commands_filter!() & from_id_filter!()
 pub struct AndFilter {
-    pub filters: Vec<Box<dyn BaseFilter>>,
+    first: Box<dyn TraitFilter>,
+    last: Box<dyn TraitFilter>,
 }
 
 #[async_trait]
-impl BaseFilter for AndFilter {
+impl TraitFilter for AndFilter {
     async fn check(&self, ctx: Context) -> CoreResult<bool> {
-        for filter in self.filters.iter() {
-            if !filter.check(ctx.clone()).await? {
-                return Ok(false);
-            }
-        }
-
-        Ok(true)
+        Ok(self.first.check(ctx.clone()).await? && self.last.check(ctx).await?)
     }
 }
 
-impl BitAnd for Box<dyn BaseFilter> {
+impl BitAnd for Box<dyn TraitFilter> {
     type Output = Box<AndFilter>;
 
     fn bitand(self, rhs: Self) -> Self::Output {
         Box::new(AndFilter {
-            filters: vec![self, rhs],
+            first: self,
+            last: rhs,
         })
     }
 }
 
 /// !commands_filter!()
 pub struct NotFilter {
-    pub filter: Box<dyn BaseFilter>,
+    pub filter: Box<dyn TraitFilter>,
 }
 
 #[async_trait]
-impl BaseFilter for NotFilter {
+impl TraitFilter for NotFilter {
     async fn check(&self, ctx: Context) -> CoreResult<bool> {
         self.filter.check(ctx).await.map(|res| !res)
     }
 }
 
-impl Not for Box<dyn BaseFilter> {
+impl Not for Box<dyn TraitFilter> {
     type Output = Box<NotFilter>;
 
     fn not(self) -> Self::Output {

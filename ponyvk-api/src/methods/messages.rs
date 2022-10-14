@@ -1,8 +1,8 @@
-use std::future::Future;
-use std::pin::Pin;
-use serde::Serialize;
 use crate::context::APIRequestContext;
 use crate::errors::APIResult;
+use serde::Serialize;
+use std::future::Future;
+use std::pin::Pin;
 
 #[derive(Serialize)]
 pub struct MessagesSendBuilder {
@@ -16,7 +16,12 @@ pub struct MessagesSendBuilder {
 
 impl MessagesSendBuilder {
     pub fn new(api_ctx: APIRequestContext) -> Self {
-        Self { api_ctx, message: None, random_id: 0, peer_id: 0 }
+        Self {
+            api_ctx,
+            message: None,
+            random_id: 0,
+            peer_id: 0,
+        }
     }
 
     pub fn peer_id(mut self, value: i64) -> Self {
@@ -36,7 +41,7 @@ impl MessagesSendBuilder {
 
     pub async fn send(self) -> MessagesSendOutput {
         let api_ctx = self.api_ctx.clone();
-        Ok(api_ctx.api_request("messages.send", self).await?)
+        api_ctx.api_request("messages.send", self).await
     }
 }
 

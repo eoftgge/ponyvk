@@ -17,6 +17,6 @@ use http_types::{Request, Response};
 /// }
 /// ```
 #[async_trait]
-pub trait BaseHTTPClient: Send + Sync + 'static {
+pub trait TraitHTTPClient: Send + Sync + 'static {
     async fn send(&self, request: Request) -> HTTPResult<Response>;
 }

@@ -4,7 +4,6 @@ use std::any::{Any, TypeId};
 type ValueType = dyn Any + Send + Sync;
 
 pub struct HandlerResponse {
-    is_filter: bool,
     is_handler: bool,
     value: Option<Box<ValueType>>,
 }
@@ -12,18 +11,19 @@ pub struct HandlerResponse {
 impl HandlerResponse {
     pub const HANDLER_NOT_FOUND: CoreResult<Self> = Ok(Self {
         is_handler: false,
-        is_filter: true,
         value: None,
     });
     pub const FILTER_NOT_PASSED: CoreResult<Self> = Ok(Self {
         is_handler: true,
-        is_filter: false,
+        value: None,
+    });
+    pub const FAILED: CoreResult<Self> = Ok(Self {
+        is_handler: false,
         value: None,
     });
     pub const OK: CoreResult<Self> = Ok(Self {
         is_handler: true,
-        is_filter: true,
-        value: None
+        value: None,
     });
 
     #[inline]
@@ -35,7 +35,6 @@ impl HandlerResponse {
     pub fn answer(text: impl Into<String>) -> CoreResult<Self> {
         Ok(Self {
             is_handler: true,
-            is_filter: true,
             value: Some(Box::new(text.into())),
         })
     }
@@ -44,14 +43,8 @@ impl HandlerResponse {
     pub fn any<T: 'static + Send + Sync>(value: T) -> CoreResult<Self> {
         Ok(Self {
             is_handler: true,
-            is_filter: true,
             value: Some(Box::new(value)),
         })
-    }
-
-    #[inline]
-    pub fn is_filter(&self) -> bool {
-        self.is_filter
     }
 
     #[inline]

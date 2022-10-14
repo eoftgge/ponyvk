@@ -5,9 +5,8 @@ use async_recursion::async_recursion;
 use ponyvk_api::context::APIRequestContext;
 use ponyvk_http::prelude::{
     http_types::{Body, Method, Request, Url},
-    BaseHTTPClient, HTTPError,
+    TraitHTTPClient, HTTPError,
 };
-use ponyvk_http::ArcHTTPClient;
 use ponyvk_types::params::groups::GroupsGetLongPollServerParams;
 use ponyvk_types::responses::groups::GroupsGetLongPollServerResponse;
 use std::str::FromStr;
@@ -17,7 +16,7 @@ pub struct BotLongPoll {
     api_ctx: APIRequestContext,
     options: LongPollOptions,
     group_id: u64,
-    http_client: Arc<dyn BaseHTTPClient>,
+    http_client: Arc<dyn TraitHTTPClient>,
 }
 
 impl BotLongPoll {
@@ -33,11 +32,11 @@ impl BotLongPoll {
         Ok(longpoll)
     }
 
-    pub fn http_client(&self) -> &dyn BaseHTTPClient {
+    pub fn http_client(&self) -> &dyn TraitHTTPClient {
         &*self.http_client
     }
 
-    pub fn http_client_mut(&mut self) -> &mut ArcHTTPClient {
+    pub fn http_client_mut(&mut self) -> &mut Arc<dyn TraitHTTPClient> {
         &mut self.http_client
     }
 

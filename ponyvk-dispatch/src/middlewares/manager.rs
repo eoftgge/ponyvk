@@ -1,9 +1,9 @@
 use crate::context::Context;
-use crate::middlewares::base::{BaseMiddleware, MiddlewarePostResult, MiddlewarePreResult};
+use crate::middlewares::traits::{MiddlewarePostResult, MiddlewarePreResult, TraitMiddleware};
 
 #[derive(Default)]
 pub struct MiddlewareManager {
-    middlewares: Vec<Box<dyn BaseMiddleware>>,
+    middlewares: Vec<Box<dyn TraitMiddleware>>,
 }
 
 impl MiddlewareManager {
@@ -13,7 +13,7 @@ impl MiddlewareManager {
         }
     }
 
-    pub fn add_middleware(&mut self, middleware: impl BaseMiddleware) {
+    pub fn add_middleware(&mut self, middleware: impl TraitMiddleware) {
         self.middlewares.push(Box::new(middleware));
     }
 

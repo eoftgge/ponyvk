@@ -1,21 +1,21 @@
-use super::base::BaseAPIClient;
 use super::context::RequestContext;
 use super::sender::SenderRequest;
+use super::traits::TraitAPIClient;
 use crate::errors::APIResult;
 use crate::types::{ArcSenderRequest, MethodName, MethodParams, MethodResponse};
 use async_trait::async_trait;
 use ponyvk_http::{
-    prelude::{http_types, BaseHTTPClient},
+    prelude::{http_types, TraitHTTPClient},
     ArcHTTPClient,
 };
 use std::sync::Arc;
 
-pub struct DefaultSendRequest {
+pub struct DefaultSenderRequest {
     pub(self) client: ArcHTTPClient,
 }
 
 #[async_trait]
-impl SenderRequest for DefaultSendRequest {
+impl SenderRequest for DefaultSenderRequest {
     async fn send(&self, name: MethodName, params: MethodParams) -> APIResult<MethodResponse> {
         let url = http_types::Url::parse(&format!("https://api.vk.com/method/{}", name))
             .expect("Method name is strange...");
@@ -32,23 +32,23 @@ impl SenderRequest for DefaultSendRequest {
 
 #[derive(Clone)]
 pub struct DefaultAPIClient {
-    client: ArcHTTPClient,
-    sender: ArcSenderRequest,
+    client: Arc<dyn TraitHTTPClient>,
+    sender: Arc<dyn SenderRequest>,
 }
 
 impl DefaultAPIClient {
-    pub fn new(http: impl BaseHTTPClient) -> Self {
+    pub fn new(http: impl TraitHTTPClient) -> Self {
         let client: ArcHTTPClient = Arc::new(http);
         Self {
             client: Arc::clone(&client),
-            sender: Arc::new(DefaultSendRequest {
+            sender: Arc::new(DefaultSenderRequest {
                 client: Arc::clone(&client),
             }),
         }
     }
 }
 
-impl BaseAPIClient for DefaultAPIClient {
+impl TraitAPIClient for DefaultAPIClient {
     fn http_client(&self) -> ArcHTTPClient {
         Arc::clone(&self.client)
     }

@@ -1,9 +1,7 @@
-mod processing_options;
-
 use crate::context::Context;
 use crate::errors::CoreResult;
 use crate::middlewares::manager::MiddlewareManager;
-use crate::registrar::base_handler::BaseHandler;
+use crate::registrar::traits_handlers::TraitHandler;
 use crate::responses::caster::ResponsesCasterManager;
 use ponyvk_api::context::APIRequestContext;
 use ponyvk_updates::Update;
@@ -11,7 +9,7 @@ use ponyvk_utils::di::DependencyMap;
 
 pub struct Dispatcher {
 	api_ctx: APIRequestContext,
-	handlers: Vec<Box<dyn BaseHandler>>,
+	handlers: Vec<Box<dyn TraitHandler>>,
 	middleware_manager: MiddlewareManager,
 	responses_manager: ResponsesCasterManager,
 	dependency: DependencyMap,
@@ -59,13 +57,18 @@ impl Dispatcher {
 	}
 
 	#[inline]
-	pub fn add_handler(&mut self, handler: impl BaseHandler) {
+	pub fn add_handler(&mut self, handler: impl TraitHandler) {
 		self.handlers.push(Box::new(handler));
 	}
 
 	pub async fn process_event(&self, revent: Update) -> CoreResult<()> {
 		let instant = std::time::Instant::now();
-		let ctx = Context::new(instant, revent, self.api_ctx.clone(), self.dependency.clone());
+		let ctx = Context::new(
+			instant,
+			revent,
+			self.api_ctx.clone(),
+			self.dependency.clone(),
+		);
 
 		if !self
 			.middleware_manager()

@@ -25,6 +25,7 @@ pub struct DependencyMap {
 }
 
 impl DependencyMap {
+    #[must_use]
     pub fn new() -> Self {
         Self::default()
     }

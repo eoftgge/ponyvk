@@ -4,7 +4,7 @@ members = [
     "ponyvk-addons",
     "ponyvk-api",
     "ponyvk-codegen",
-    "ponyvk-core",
+    "ponyvk-dispatch",
     "ponyvk-http",
     "ponyvk-macros",
     "ponyvk-types",

@@ -1,7 +1,7 @@
 use ponyvk_http::extensions::reqwest::ReqwestHTTPClient;
 
-use crate::client::base::BaseAPIClient;
 use crate::client::default::DefaultAPIClient;
+use crate::client::traits::TraitAPIClient;
 use crate::context::options::APIOptions;
 use crate::context::APIRequestContext;
 use crate::tokens::into::IntoToken;
@@ -17,7 +17,7 @@ impl<T: IntoToken> From<T> for API {
 }
 
 impl API {
-    pub fn new(tokens: impl IntoToken, client: impl BaseAPIClient + 'static) -> Self {
+    pub fn new(tokens: impl IntoToken, client: impl TraitAPIClient + 'static) -> Self {
         Self {
             default_options: APIOptions::new(tokens, client),
         }

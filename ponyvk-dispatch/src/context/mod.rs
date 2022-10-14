@@ -25,7 +25,12 @@ pub struct Context {
 
 impl Context {
     #[inline]
-    pub fn new(instant: Instant, raw_event: Update, api_ctx: APIRequestContext, dependency: DependencyMap) -> Self {
+    pub fn new(
+        instant: Instant,
+        raw_event: Update,
+        api_ctx: APIRequestContext,
+        dependency: DependencyMap,
+    ) -> Self {
         Self {
             api_ctx,
             instant,

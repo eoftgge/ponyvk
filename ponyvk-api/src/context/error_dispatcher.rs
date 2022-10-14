@@ -57,7 +57,7 @@ impl ErrorDispatcher {
     ) where
         F: Future<Output = APIResult<ErrorHandlerResult>> + 'static + Send,
     {
-        self.default_handler_error = Arc::new(move |err| Box::pin(default_handler_error(err)))
+        self.default_handler_error = Arc::new(move |err| Box::pin(default_handler_error(err)));
     }
 
     pub fn insert_error_handler<F>(

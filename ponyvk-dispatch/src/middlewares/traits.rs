@@ -6,7 +6,7 @@ pub type MiddlewarePostResult = CoreResult<()>;
 pub type MiddlewarePreResult = CoreResult<bool>;
 
 #[async_trait]
-pub trait BaseMiddleware: Send + Sync + 'static {
+pub trait TraitMiddleware: Send + Sync + 'static {
     async fn execute_pre_process(&self, _: Context) -> MiddlewarePreResult {
         Ok(true)
     }

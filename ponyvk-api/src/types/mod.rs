@@ -16,7 +16,7 @@ pub type MethodNameStatic = &'static str;
 pub type MethodParams = RequestParams;
 pub type MethodResponse = serde_json::Value;
 
-type RequestContextCallable = fn(&RequestContext) -> BoxFuture<'static, APIResult<()>>;
+type RequestContextCallable = fn(&RequestContext) -> BoxFuture<'static, APIResult<Option<MethodResponse>>>;
 pub type ErrorHandlerCallable = RequestContextCallable;
 pub type SignalCallbackCallable = RequestContextCallable;
 

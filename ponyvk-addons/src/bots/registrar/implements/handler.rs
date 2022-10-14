@@ -3,7 +3,7 @@ use async_trait::async_trait;
 use ponyvk_core::context::Context;
 use ponyvk_core::errors::CoreResult;
 use ponyvk_core::filters::manager::FilterManager;
-use ponyvk_core::registrar::base_handler::BaseHandler;
+use ponyvk_core::registrar::traits_handlers::TraitHandler;
 use ponyvk_core::responses::response::HandlerResponse;
 
 pub struct ImplementHandlers {
@@ -39,7 +39,7 @@ impl ImplementHandlers {
 }
 
 #[async_trait]
-impl BaseHandler for ImplementHandlers {
+impl TraitHandler for ImplementHandlers {
     async fn process_event(&self, ctx: Context) -> CoreResult<HandlerResponse> {
         for handler in &self.handlers {
             if !handler.is_suitable(ctx.clone()).await? {
