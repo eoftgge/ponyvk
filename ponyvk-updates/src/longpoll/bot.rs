@@ -10,34 +10,25 @@ use ponyvk_http::prelude::{
 use ponyvk_types::params::groups::GroupsGetLongPollServerParams;
 use ponyvk_types::responses::groups::GroupsGetLongPollServerResponse;
 use std::str::FromStr;
-use std::sync::Arc;
 
-pub struct BotLongPoll {
+pub struct BotLongPoll<H: TraitHTTPClient> {
     api_ctx: APIRequestContext,
     options: LongPollOptions,
     group_id: u64,
-    http_client: Arc<dyn TraitHTTPClient>,
+    http_client: H,
 }
 
-impl BotLongPoll {
-    pub async fn new(api_ctx: APIRequestContext, group_id: u64) -> UpdatesResult<BotLongPoll> {
+impl<H: TraitHTTPClient> BotLongPoll<H> {
+    pub async fn new(api_ctx: APIRequestContext, group_id: u64, http_client: H) -> UpdatesResult<Self> {
         let mut longpoll = Self {
             group_id,
+            http_client,
             api_ctx: api_ctx.clone(),
             options: LongPollOptions::new(),
-            http_client: api_ctx.options().get_client().http_client(),
         };
         longpoll.update_data().await?;
 
         Ok(longpoll)
-    }
-
-    pub fn http_client(&self) -> &dyn TraitHTTPClient {
-        &*self.http_client
-    }
-
-    pub fn http_client_mut(&mut self) -> &mut Arc<dyn TraitHTTPClient> {
-        &mut self.http_client
     }
 
     #[async_recursion]
@@ -71,7 +62,7 @@ impl BotLongPoll {
         request.set_content_type("application/x-www-form-urlencoded".parse()?);
 
         let response = self
-            .http_client()
+            .http_client
             .send(request)
             .await?
             .body_json::<Update>()

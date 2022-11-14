@@ -1,3 +1,2 @@
 pub mod builtins;
-pub mod manager;
-pub mod traits;
+pub mod middleware;
