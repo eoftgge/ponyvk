@@ -23,7 +23,7 @@ impl SurfHTTPClient {
 }
 
 #[async_trait]
-impl BaseHTTPClient for SurfHTTPClient {
+impl SenderHttpClient for SurfHTTPClient {
     async fn send(&self, request: http_types::Request) -> HTTPResult<http_types::Response> {
         let request = surf::Request::try_from_async(NewTypeRequest(request)).await?;
         let response = self.client.send(request).await?;
@@ -36,14 +36,14 @@ pub struct NewTypeRequest(http_types::Request);
 
 #[async_trait]
 impl AsyncTryFrom<NewTypeRequest> for surf::Request {
-    type Error = HTTPError;
+    type Error = HttpError;
 
     async fn try_from_async(value: NewTypeRequest) -> Result<Self, Self::Error> {
         let mut value = value.0;
         let method = surf::http::Method::from_str(&*value.method().to_string())
-            .map_err(|_| HTTPError::InvalidMethod)?;
+            .map_err(|_| HttpError::InvalidMethod)?;
         let url =
-            surf::Url::from_str(&*value.url().to_string()).map_err(|_| HTTPError::ParseUrl)?;
+            surf::Url::from_str(&*value.url().to_string()).map_err(|_| HttpError::ParseUrl)?;
 
         let mut builder = surf::RequestBuilder::new(method, url);
 
@@ -59,7 +59,7 @@ pub struct NewTypeResponse(surf::Response);
 
 #[async_trait]
 impl AsyncTryFrom<NewTypeResponse> for http_types::Response {
-    type Error = HTTPError;
+    type Error = HttpError;
 
     async fn try_from_async(value: NewTypeResponse) -> Result<Self, Self::Error> {
         let mut value = value.0;

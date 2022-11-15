@@ -2,28 +2,29 @@ use crate::errors::{UpdatesError, UpdatesResult};
 use crate::longpoll::options::LongPollOptions;
 use crate::Update;
 use async_recursion::async_recursion;
-use ponyvk_api::context::APIRequestContext;
 use ponyvk_http::prelude::{
     http_types::{Body, Method, Request, Url},
-    HTTPError, TraitHTTPClient,
+    HttpError,
 };
 use ponyvk_types::params::groups::GroupsGetLongPollServerParams;
 use ponyvk_types::responses::groups::GroupsGetLongPollServerResponse;
 use std::str::FromStr;
+use ponyvk_api::client::context::SenderAPIRequest;
+use ponyvk_http::http::SenderHttpClient;
 
-pub struct BotLongPoll<H: TraitHTTPClient> {
-    api_ctx: APIRequestContext,
+pub struct BotLongPoll<C: SenderAPIRequest, H: SenderHttpClient> {
+    api_ctx: C,
     options: LongPollOptions,
     group_id: u64,
     http_client: H,
 }
 
-impl<H: TraitHTTPClient> BotLongPoll<H> {
-    pub async fn new(api_ctx: APIRequestContext, group_id: u64, http_client: H) -> UpdatesResult<Self> {
+impl<C: SenderAPIRequest, H: SenderHttpClient> BotLongPoll<C, H> {
+    pub async fn new(api_ctx: C, group_id: u64, http_client: H) -> UpdatesResult<Self> {
         let mut longpoll = Self {
             group_id,
             http_client,
-            api_ctx: api_ctx.clone(),
+            api_ctx,
             options: LongPollOptions::new(),
         };
         longpoll.update_data().await?;
@@ -56,7 +57,7 @@ impl<H: TraitHTTPClient> BotLongPoll<H> {
     pub async fn get_updates(&mut self) -> UpdatesResult<Vec<Update>> {
         let mut request = Request::new(
             Method::Post,
-            Url::from_str(self.options.url()).map_err(|_| HTTPError::ParseUrl)?,
+            Url::from_str(self.options.url()).map_err(|_| HttpError::ParseUrl)?,
         );
         request.set_body(Body::from_form(self.options.data())?);
         request.set_content_type("application/x-www-form-urlencoded".parse()?);

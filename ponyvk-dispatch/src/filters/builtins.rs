@@ -5,21 +5,19 @@ use crate::filters::filter::Filter;
 use async_trait::async_trait;
 
 pub struct TextFilter {
-    pub text: String,
+    pub text: &'static str,
 }
 
 impl TextFilter {
-    pub fn new(text: impl Into<String>) -> Self {
-        Self {
-            text: text.into()
-        }
+    #[inline]
+    pub fn new(text: &'static str) -> Self {
+        Self { text }
     }
 }
 
 #[async_trait]
 impl Filter for TextFilter {
     async fn check(&self, ctx: Context) -> CoreResult<bool> {
-        let text = ctx.text().unwrap();
-        Ok(text == self.text)
+        Ok(ctx.text() == Some(self.text))
     }
 }

@@ -3,17 +3,19 @@
 use super::Context;
 
 pub trait ShortCut {
-    fn text(&self) -> Option<String>;
+    fn text(&self) -> Option<&str>;
     fn peer_id(&self) -> Option<i64>;
     fn from_id(&self) -> Option<i64>;
 }
 
 impl ShortCut for Context {
     #[inline]
-    fn text(&self) -> Option<String> {
-        self.event()["object"]["message"]["text"]
+    fn text(&self) -> Option<&str> {
+        self.event
+            .get("object")?
+            .get("message")?
+            .get("text")?
             .as_str()
-            .map(|x| x.into())
     }
 
     #[inline]

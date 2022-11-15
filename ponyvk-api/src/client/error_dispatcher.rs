@@ -1,13 +1,13 @@
-use crate::context::APIRequestContext;
-use crate::errors::{APIError, APIResult};
+/*use crate::errors::{APIError, APIResult};
 use crate::types::{responses::APIRequestError, FnErrorHandler};
 use serde_json::Value;
 use std::collections::HashMap;
 use std::future::Future;
 use std::sync::Arc;
+use crate::client::context::{APIRequestContext, SenderAPIRequest};
 
-pub struct ErrorHandlerParams {
-    pub api_ctx: APIRequestContext,
+pub struct ErrorHandlerParams<S: SenderAPIRequest> {
+    pub api_ctx: S,
     pub error: APIRequestError,
 }
 
@@ -76,7 +76,7 @@ impl ErrorDispatcher {
     pub async fn process_error(
         &self,
         error: APIRequestError,
-        api_ctx: APIRequestContext,
+        api_ctx: impl SenderAPIRequest,
     ) -> APIResult<Value> {
         let params = ErrorHandlerParams {
             api_ctx,
@@ -113,3 +113,4 @@ impl ErrorDispatcher {
         (self.default_handler_error)(params).await
     }
 }
+*/

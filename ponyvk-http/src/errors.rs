@@ -1,7 +1,7 @@
 use thiserror::Error;
 
 #[derive(Error, Debug)]
-pub enum HTTPError {
+pub enum HttpError {
     #[error("Invalid method (available: POST/GET/DELETE/PUT)")]
     InvalidMethod,
     #[error("Error during parse url (for example: https://api.vk.com/method/)")]
@@ -14,10 +14,10 @@ pub enum HTTPError {
     HTTP(http_types::Error),
 }
 
-impl From<http_types::Error> for HTTPError {
+impl From<http_types::Error> for HttpError {
     fn from(err: http_types::Error) -> Self {
         Self::HTTP(err)
     }
 }
 
-pub type HTTPResult<T, E = HTTPError> = Result<T, E>;
+pub type HTTPResult<T, E = HttpError> = Result<T, E>;

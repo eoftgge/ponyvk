@@ -2,9 +2,7 @@ use crate::context::Context;
 use crate::errors::CoreResult;
 use crate::handlers::handler::Handler;
 use crate::middlewares::middleware::Middleware;
-use ponyvk_api::context::APIRequestContext;
 use ponyvk_updates::Update;
-use ponyvk_utils::di::DependencyMap;
 use crate::cons::{Cons, HCons};
 
 pub struct Dispatcher<H: Handler, M: Middleware> {
@@ -19,13 +17,14 @@ impl<H: Handler, M: Middleware> Dispatcher<H, M> {
     }
 
     pub async fn process_event(&self, revent: Update) -> CoreResult<()> {
-        let ctx = Context::new(revent, self.api_ctx.clone(), DependencyMap::new());
+        let ctx = Context::new(revent, self.api_ctx.clone());
 
         if !self.middlewares.execute_pre_process(ctx.clone()).await? {
             return Ok(())
         }
-
-        self.handlers.handle(ctx.clone()).await?;
+        if self.handlers.is_suitable(ctx.clone()).await? {
+            self.handlers.handle(ctx.clone()).await?;
+        }
         self.middlewares.execute_post_process(ctx).await?;
 
         Ok(())
@@ -47,6 +46,25 @@ where
             handlers: self.handlers.cons(new),
             middlewares: self.middlewares,
             api_ctx: self.api_ctx,
+        }
+    }
+}
+
+pub trait PushMiddleware<NewMiddleware: Middleware, OldMiddleware: Middleware, H: Handler> {
+    fn push_middleware(self, new: NewMiddleware) -> Dispatcher<H, Cons<OldMiddleware, NewMiddleware>>;
+}
+
+impl<NewMiddleware, OldMiddleware, H> PushMiddleware<NewMiddleware, OldMiddleware, H> for Dispatcher<H, OldMiddleware>
+where
+    OldMiddleware: Middleware,
+    NewMiddleware: Middleware,
+    H: Handler,
+{
+    fn push_middleware(self, new: NewMiddleware) -> Dispatcher<H, Cons<OldMiddleware, NewMiddleware>> {
+        Dispatcher {
+            handlers: self.handlers,
+            middlewares: self.middlewares.cons(new),
+            api_ctx: self.api_ctx
         }
     }
 }

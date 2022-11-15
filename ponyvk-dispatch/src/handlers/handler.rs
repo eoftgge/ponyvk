@@ -1,4 +1,4 @@
-use crate::{context::Context, prelude::CoreResult, responses::response::HandlerResponse, filters::filter::Filter};
+use crate::{context::Context, prelude::CoreResult, filters::filter::Filter};
 use crate::cons::Cons;
 
 use super::callable::Callable;
@@ -8,7 +8,7 @@ use super::callable::Callable;
 pub trait Handler: Send + Sync + 'static {
     async fn is_suitable(&self, ctx: Context) -> CoreResult<bool>;
 
-    async fn handle(&self, ctx: Context) -> CoreResult<HandlerResponse>;
+    async fn handle(&self, ctx: Context) -> CoreResult<()>;
 }
 
 #[async_trait::async_trait]
@@ -17,7 +17,7 @@ impl Handler for () {
         Ok(false)
     }
 
-    async fn handle(&self, _: Context) -> CoreResult<HandlerResponse> {
+    async fn handle(&self, _: Context) -> CoreResult<()> {
         unreachable!()
     }
 }
@@ -41,7 +41,7 @@ impl<C: Callable, F: Filter> Handler for ManageHandler<C, F> {
         self.filter.check(ctx).await
     }
 
-    async fn handle(&self, ctx: Context) -> CoreResult<HandlerResponse> {
+    async fn handle(&self, ctx: Context) -> CoreResult<()> {
         self.callable.call(ctx).await
     }
 }
@@ -52,13 +52,13 @@ impl<F: Handler, S: Handler> Handler for Cons<F, S> {
         Ok(true)
     }
 
-    async fn handle(&self, ctx: Context) -> CoreResult<HandlerResponse> {
+    async fn handle(&self, ctx: Context) -> CoreResult<()> {
         if self.0.is_suitable(ctx.clone()).await? {
             return self.0.handle(ctx).await;
         } else if self.1.is_suitable(ctx.clone()).await? {
             return self.1.handle(ctx).await;
         }
 
-        HandlerResponse::HANDLER_NOT_FOUND
+        Ok(())
     }
 }

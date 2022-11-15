@@ -8,7 +8,6 @@ pub mod prelude {
 
 use ponyvk_api::context::APIRequestContext;
 use ponyvk_updates::Update;
-use ponyvk_utils::di::DependencyMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -21,7 +20,7 @@ pub struct Context { // TODO: maybe add generic parameter (like Context<Message>
 
 impl Context {
     #[inline]
-    pub fn new(raw_event: Update, api_ctx: APIRequestContext, _: DependencyMap) -> Self {
+    pub fn new(raw_event: Update, api_ctx: APIRequestContext) -> Self {
         Self {
             api_ctx,
             instant: Instant::now(),

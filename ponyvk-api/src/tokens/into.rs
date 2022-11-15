@@ -2,25 +2,31 @@ use crate::tokens::token::{BaseGetToken, SingleGetToken};
 use std::sync::Arc;
 
 pub trait IntoToken {
-    fn into_token(self) -> Arc<dyn BaseGetToken>;
+    type Out: BaseGetToken;
+
+    fn into_token(self) -> Self::Out;
 }
 
 impl<T: BaseGetToken> IntoToken for T {
-    fn into_token(self) -> Arc<dyn BaseGetToken> {
-        Arc::new(self)
+    type Out = T;
+
+    fn into_token(self) -> Self::Out {
+        self
     }
 }
 
 impl IntoToken for &str {
-    fn into_token(self) -> Arc<dyn BaseGetToken> {
-        Arc::new(SingleGetToken {
-            access_token: self.into(),
-        })
+    type Out = SingleGetToken;
+
+    fn into_token(self) -> Self::Out {
+        SingleGetToken { access_token: self.into(), }
     }
 }
 
 impl IntoToken for String {
-    fn into_token(self) -> Arc<dyn BaseGetToken> {
-        Arc::new(SingleGetToken { access_token: self })
+    type Out = SingleGetToken;
+    
+    fn into_token(self) -> Self::Out {
+        SingleGetToken { access_token: self }
     }
 }

@@ -1,123 +1,81 @@
 use crate::errors::{APIError, APIResult};
-use crate::types::{
-    ArcSenderRequest, ErrorHandlerCallable, MethodName, MethodParams, MethodResponse,
-    SignalCallbackCallable,
-};
-use std::any::{Any, TypeId};
-use std::collections::HashMap;
+use crate::types::{responses::APIResponse};
+use serde::de::DeserializeOwned;
+use serde::Serialize;
+use serde_json::from_value;
+use std::fmt::{Debug, Formatter};
+use std::sync::Arc;
+use crate::client::options::APIOptions;
+use crate::client::sender::SenderHttpRequest;
+use crate::tokens::token::BaseGetToken;
 
-pub enum RequestState {
-    NotSent,
-    Sent,
+#[derive(Clone)]
+pub struct APIRequestContext<S: SenderHttpRequest, G: BaseGetToken> {
+    options: Arc<APIOptions<S, G>>,
 }
 
-pub enum ResultContext {
-    Nothing,
-    Success(MethodResponse),
-    UnhandledError(APIError),
-    HandledError(Option<MethodResponse>),
+impl<S: SenderHttpRequest, G: BaseGetToken> Debug for APIRequestContext<S, G> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("APIRequestContext")
+            .field("version", &self.options.version())
+            .field("language", &self.options.language())
+            .finish()
+    }
 }
 
-#[derive(Hash, Eq, PartialEq)]
-pub enum Signal {
-    OnError,
-    BeforeRequest,
-    AfterRequest,
-}
-
-pub struct RequestContext {
-    pub state: RequestState,
-    pub result: ResultContext,
-    pub method_name: Option<MethodName>,
-    pub request_params: Option<MethodParams>,
-    request_sender: ArcSenderRequest,
-    signals: HashMap<Signal, Vec<SignalCallbackCallable>>,
-    error_handlers: HashMap<TypeId, ErrorHandlerCallable>,
-}
-
-impl RequestContext {
-    pub fn new(
-        method_name: MethodName,
-        request_params: MethodParams,
-        request_sender: ArcSenderRequest,
-        noop_error_handlers: Vec<TypeId>,
-    ) -> Self {
-        let mut error_handlers: HashMap<TypeId, ErrorHandlerCallable> = HashMap::new();
-        let mut signals = HashMap::new();
-        signals.insert(Signal::OnError, Vec::new());
-        signals.insert(Signal::BeforeRequest, Vec::new());
-        signals.insert(Signal::AfterRequest, Vec::new());
-
-        for error_id in noop_error_handlers.into_iter() {
-            error_handlers.insert(error_id, |_| Box::pin(async { Ok(None) }));
-        }
-
+impl<S: SenderHttpRequest, G: BaseGetToken> APIRequestContext<S, G> {
+    pub fn new(options: APIOptions<S, G>) -> Self {
         Self {
-            signals,
-            request_sender,
-            error_handlers,
-            method_name: Some(method_name),
-            request_params: Some(request_params),
-            state: RequestState::NotSent,
-            result: ResultContext::Nothing,
+            options: Arc::new(options),
         }
     }
 
-    pub fn add_handler_error(&mut self, error_id: TypeId, handler: ErrorHandlerCallable) {
-        self.error_handlers.insert(error_id, handler);
+    #[inline]
+    pub fn options(&self) -> &APIOptions<S, G> {
+        &*self.options
     }
+}
 
-    pub fn add_signal(&mut self, signal: &Signal, callback: SignalCallbackCallable) {
-        self.signals
-            .get_mut(signal)
-            .expect("Uhm.. It shouldn't be.")
-            .push(callback);
-    }
+#[async_trait::async_trait]
+pub trait SenderAPIRequest: Send + Sync + 'static {
+    async fn api_request<Response: DeserializeOwned + Debug>(
+        &self,
+        name: &'static str,
+        params: impl Serialize + Send,
+    ) -> APIResult<Response>;
+}
 
-    pub async fn send_request(&mut self) -> APIResult<()> {
-        self.push_signal(Signal::BeforeRequest).await?;
+#[async_trait::async_trait]
+impl<S: SenderHttpRequest + Clone, G: BaseGetToken + Clone> SenderAPIRequest for APIRequestContext<S, G> {
+    async fn api_request<Response: DeserializeOwned + Debug>(
+        &self,
+        name: &'static str,
+        params: impl Serialize + Send
+    ) -> APIResult<Response> {
+        let token = self.options.token().get_token().await;
+        let params = self.options.create_request_params(params, token)?;
+        let response = self.options.sender()
+            .send(name.into(), params)
+            .await?;
 
-        let method_name = self
-            .method_name
-            .take()
-            .expect("Excepted field `self.method_name`");
-        let request_params = self
-            .request_params
-            .take()
-            .expect("Excepted field `self.request_params`");
-
-        let result = self.request_sender.send(method_name, request_params).await;
-
-        if let Ok(data) = result {
-            self.result = ResultContext::Success(data);
-        } else if let Err(error_data) = result {
-            let error_id = error_data.type_id();
-
-            if !self.handle_errors(error_id).await? {
-                self.result = ResultContext::UnhandledError(error_data);
+        match from_value::<APIResponse<Response>>(response)? {
+            APIResponse::Response(value) => Ok(value),
+            APIResponse::Error(error) => {
+                // if let Ok(response) = self
+                //     .options()
+                //     .error_dispatcher()
+                //     .process_error(error.clone(), self.clone())
+                //     .await
+                // {
+                //     return Ok(from_value(response)?);
+                // }
+                Err(APIError::APIRequest(error))
             }
-
-            self.push_signal(Signal::OnError).await?;
+            APIResponse::ExecuteErrors(_) => Err(APIError::from(
+                "The API responded with neither a response nor an error!",
+            )),
         }
 
-        self.state = RequestState::Sent;
-        self.push_signal(Signal::AfterRequest).await?;
-        Ok(())
-    }
 
-    async fn handle_errors(&mut self, error_id: TypeId) -> APIResult<bool> {
-        if let Some(handler) = self.error_handlers.get(&error_id) {
-            self.result = ResultContext::HandledError((*handler)(self).await?);
-            return Ok(true);
-        }
-        Ok(false)
-    }
-
-    async fn push_signal(&self, signal: Signal) -> APIResult<()> {
-        for callback in self.signals.get(&signal).expect("Uhm.. It shouldn't be.") {
-            (*callback)(self).await?;
-        }
-
-        Ok(())
     }
 }

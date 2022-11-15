@@ -1,18 +1,18 @@
 use std::future::Future;
 
-use crate::{prelude::CoreResult, responses::response::HandlerResponse, context::Context};
+use crate::{prelude::CoreResult, context::Context};
 
 #[async_trait::async_trait]
 pub trait Callable: Send + Sync + 'static {
-    async fn call(&self, ctx: Context) -> CoreResult<HandlerResponse>;
+    async fn call(&self, ctx: Context) -> CoreResult<()>;
 }
 
 #[async_trait::async_trait]
 impl<Func, Fut> Callable for Func where
     Func: Fn(Context) -> Fut + Send + Sync + 'static,
-    Fut: Future<Output = CoreResult<HandlerResponse>> + Send + Sync
+    Fut: Future<Output = CoreResult<()>> + Send + Sync
 {
-    async fn call(&self, ctx: Context) -> CoreResult<HandlerResponse> {
+    async fn call(&self, ctx: Context) -> CoreResult<()> {
         (self)(ctx).await
     }
 }

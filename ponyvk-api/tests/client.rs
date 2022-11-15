@@ -1,6 +1,6 @@
 use ponyvk_api::client::context::ResultContext;
 use ponyvk_api::client::default::DefaultAPIClient;
-use ponyvk_api::client::traits::TraitAPIClient;
+use ponyvk_api::client::factory::TraitAPIClient;
 use ponyvk_api::types::MethodParams;
 use ponyvk_http::extensions::reqwest::ReqwestHTTPClient;
 

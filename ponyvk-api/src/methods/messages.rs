@@ -1,4 +1,4 @@
-use crate::context::APIRequestContext;
+/*use crate::context::APIRequestContext;
 use crate::errors::APIResult;
 use serde::Serialize;
 use std::future::Future;
@@ -70,3 +70,4 @@ impl MethodsMessages {
         MessagesSendBuilder::new(self.api_ctx.clone())
     }
 }
+*/

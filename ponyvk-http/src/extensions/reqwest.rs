@@ -3,6 +3,7 @@ use async_trait::async_trait;
 use ponyvk_utils::from::AsyncTryFrom;
 use reqwest::Client;
 use std::str::FromStr;
+use crate::http::SenderHttpClient;
 
 #[derive(Clone, Default)]
 pub struct ReqwestHTTPClient {
@@ -24,7 +25,7 @@ impl ReqwestHTTPClient {
 }
 
 #[async_trait]
-impl TraitHTTPClient for ReqwestHTTPClient {
+impl SenderHttpClient for ReqwestHTTPClient {
     async fn send(&self, request: http_types::Request) -> HTTPResult<http_types::Response> {
         let request = reqwest::Request::try_from_async(NewTypeRequest(request)).await?;
         let response = self
@@ -41,14 +42,14 @@ pub struct NewTypeRequest(http_types::Request);
 
 #[async_trait]
 impl AsyncTryFrom<NewTypeRequest> for reqwest::Request {
-    type Error = HTTPError;
+    type Error = HttpError;
 
     async fn try_from_async(value: NewTypeRequest) -> Result<Self, Self::Error> {
         let mut value = value.0;
 
         let method = reqwest::Method::from_str(value.method().as_ref())
-            .map_err(|_| HTTPError::InvalidMethod)?;
-        let url = reqwest::Url::from_str(value.url().as_str()).map_err(|_| HTTPError::ParseUrl)?;
+            .map_err(|_| HttpError::InvalidMethod)?;
+        let url = reqwest::Url::from_str(value.url().as_str()).map_err(|_| HttpError::ParseUrl)?;
         let mut request = reqwest::Request::new(method, url);
         let headers = request.headers_mut();
 
@@ -69,7 +70,7 @@ pub struct NewTypeResponse(reqwest::Response);
 
 #[async_trait]
 impl AsyncTryFrom<NewTypeResponse> for http_types::Response {
-    type Error = HTTPError;
+    type Error = HttpError;
 
     async fn try_from_async(value: NewTypeResponse) -> Result<Self, Self::Error> {
         let value = value.0;
