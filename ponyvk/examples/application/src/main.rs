@@ -8,14 +8,15 @@ use ponyvk::core::context::Context;
 use ponyvk::core::dispatcher::{Dispatcher, ProcessEvent};
 use ponyvk::core::errors::CoreResult;
 use ponyvk::core::filters::builtins::TextFilter;
-use ponyvk::core::filters::filter::Filter;
-use ponyvk::core::handlers::handler::Handler;
+
+use ponyvk::core::handlers::callable::Callable;
+use ponyvk::core::handlers::handler::Route;
 use ponyvk::http::extensions::reqwest::ReqwestHTTPClient;
 use ponyvk::prelude::API;
 use ponyvk::updates::longpoll::bot::BotLongPoll;
 
-pub struct PingHandler {
-    c: AtomicBool,
+pub struct PingCallable {
+    at: AtomicBool,
 }
 
 const PING_FILTER: TextFilter<2> = TextFilter::new([
@@ -24,15 +25,11 @@ const PING_FILTER: TextFilter<2> = TextFilter::new([
 ]);
 
 #[async_trait]
-impl Handler for PingHandler {
-    async fn is_suitable(&self, ctx: Context) -> CoreResult<bool> {
-        PING_FILTER.check(ctx).await
-    }
-
-    async fn handle(&self, ctx: Context) -> CoreResult<()> {
+impl Callable for PingCallable {
+    async fn call(&self, ctx: Context) -> CoreResult<()> {
         let ns = ctx.elapsed().as_nanos();
-        if !self.c.load(Ordering::Relaxed) {
-            self.c.store(true, Ordering::Relaxed);
+        if !self.at.load(Ordering::Relaxed) {
+            self.at.store(true, Ordering::Relaxed);
             tokio::time::sleep(Duration::from_secs(2)).await;
             ctx.answer("pong!").await?;
             return Ok(())
@@ -50,9 +47,9 @@ async fn main() -> CoreResult<()> {
     let mut lp = BotLongPoll::new(api_ctx.clone(), group_id, ReqwestHTTPClient::new()).await?;
     let dp = Dispatcher::new(
         api_ctx,
-        PingHandler {
-            c: AtomicBool::new(false),
-        },
+        Route::new(PingCallable {
+            at: AtomicBool::new(false)
+        }, PING_FILTER),
         (),
     )
         .into_arc();
