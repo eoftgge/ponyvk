@@ -6,17 +6,17 @@ use reqwest::Client;
 use std::str::FromStr;
 
 #[derive(Clone, Default)]
-pub struct ReqwestHTTPClient {
+pub struct ReqwestHttpClient {
     client: Client,
 }
 
-impl From<Client> for ReqwestHTTPClient {
+impl From<Client> for ReqwestHttpClient {
     fn from(client: Client) -> Self {
         Self { client }
     }
 }
 
-impl ReqwestHTTPClient {
+impl ReqwestHttpClient {
     pub fn new() -> Self {
         Self {
             client: Client::new(),
@@ -25,8 +25,8 @@ impl ReqwestHTTPClient {
 }
 
 #[async_trait]
-impl SenderHttpClient for ReqwestHTTPClient {
-    async fn send(&self, request: http_types::Request) -> HTTPResult<http_types::Response> {
+impl SenderHttpClient for ReqwestHttpClient {
+    async fn send(&self, request: http_types::Request) -> HttpResult<http_types::Response> {
         let request = reqwest::Request::try_from_async(NewTypeRequest(request)).await?;
         let response = self
             .client

@@ -9,14 +9,14 @@ pub enum UpdatesError {
     #[error("Unknown code of fail")]
     UnknownCode,
     #[error("{0}")]
-    HTTP(#[from] HttpError),
+    Http(#[from] HttpError),
     #[error("{0}")]
-    API(#[from] APIError),
+    API(#[from] APIError)
 }
 
 impl From<ponyvk_http::prelude::http_types::Error> for UpdatesError {
     fn from(err: ponyvk_http::prelude::http_types::Error) -> Self {
-        Self::HTTP(HttpError::HTTP(err))
+        Self::Http(HttpError::HttpTypes(err))
     }
 }
 

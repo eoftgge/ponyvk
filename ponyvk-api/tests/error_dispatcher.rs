@@ -17,7 +17,7 @@ fn test_errors() {
 
     rt.block_on(async {
         let response = api_ctx
-            .api_request_raw("users.get", serde_json::json!({}))
+            .api_request::<serde_json::Value>("users.get", serde_json::json!({}))
             .await
             .err()
             .unwrap();

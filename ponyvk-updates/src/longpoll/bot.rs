@@ -2,15 +2,11 @@ use crate::errors::{UpdatesError, UpdatesResult};
 use crate::longpoll::options::LongPollOptions;
 use crate::Update;
 use async_recursion::async_recursion;
-use ponyvk_api::client::context::APIContext;
+use ponyvk_api::context::APIContext;
 use ponyvk_http::http::SenderHttpClient;
-use ponyvk_http::prelude::{
-    http_types::{Body, Method, Request, Url},
-    HttpError,
-};
+use ponyvk_http::prelude::http_types::{Body, Request};
 use ponyvk_types::params::groups::GroupsGetLongPollServerParams;
 use ponyvk_types::responses::groups::GroupsGetLongPollServerResponse;
-use std::str::FromStr;
 
 pub struct BotLongPoll<H: SenderHttpClient> {
     api_ctx: APIContext,
@@ -21,15 +17,15 @@ pub struct BotLongPoll<H: SenderHttpClient> {
 
 impl<H: SenderHttpClient> BotLongPoll<H> {
     pub async fn new(api_ctx: APIContext, group_id: u64, http_client: H) -> UpdatesResult<Self> {
-        let mut longpoll = Self {
+        let mut lp = Self {
             group_id,
             http_client,
             api_ctx,
             options: LongPollOptions::new(),
         };
-        longpoll.update_data().await?;
+        lp.update_data().await?;
 
-        Ok(longpoll)
+        Ok(lp)
     }
 
     #[async_recursion]
@@ -55,12 +51,10 @@ impl<H: SenderHttpClient> BotLongPoll<H> {
     }
 
     pub async fn get_updates(&mut self) -> UpdatesResult<Vec<Update>> {
-        let mut request = Request::new(
-            Method::Post,
-            Url::from_str(self.options.url()).map_err(|_| HttpError::ParseUrl)?,
+        let mut request = Request::post(
+            self.options.url()
         );
         request.set_body(Body::from_form(self.options.data())?);
-        request.set_content_type("application/x-www-form-urlencoded".parse()?);
 
         let response = self
             .http_client

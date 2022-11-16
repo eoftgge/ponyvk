@@ -10,14 +10,14 @@ keywords = ["vk", "vkontakte", "async", "framework", "bot", "vkapi", "api", "bot
 [dependencies]
 ponyvk-addons = { version = "0.1.0", path = "../ponyvk-addons" }
 ponyvk-api = { version = "0.1.0", path = "../ponyvk-api" }
-ponyvk-core = { version = "0.1.0", path = "../ponyvk-dispatch" }
+ponyvk-dispatch = { version = "0.1.0", path = "../ponyvk-dispatch" }
 ponyvk-http = { version = "0.1.0", path = "../ponyvk-http" }
 ponyvk-updates = { version = "0.1.0", path = "../ponyvk-updates" }
 ponyvk-utils = { version = "0.1.0", path = "../ponyvk-utils" }
 thiserror = "1.0.32"
 
 [dev-dependencies]
-criterion = "0.3.5"
+criterion = "0.4.0"
 
 [[bench]]
 name = "context"

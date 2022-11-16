@@ -11,13 +11,13 @@ pub enum HttpError {
     #[error("Error during parse status code")]
     ParseStatusCode,
     #[error("{0}")]
-    HTTP(http_types::Error),
+    HttpTypes(http_types::Error),
 }
 
 impl From<http_types::Error> for HttpError {
     fn from(err: http_types::Error) -> Self {
-        Self::HTTP(err)
+        Self::HttpTypes(err)
     }
 }
 
-pub type HTTPResult<T, E = HttpError> = Result<T, E>;
+pub type HttpResult<T, E = HttpError> = Result<T, E>;

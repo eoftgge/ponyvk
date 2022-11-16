@@ -1,11 +1,11 @@
-use std::sync::Arc;
 use crate::cons::{Cons, HCons};
 use crate::context::Context;
-use crate::errors::CoreResult;
+use crate::errors::DispatchResult;
 use crate::handlers::handler::Handler;
 use crate::middlewares::middleware::Middleware;
-use ponyvk_api::client::context::APIContext;
+use ponyvk_api::context::APIContext;
 use ponyvk_updates::Update;
+use std::sync::Arc;
 
 pub struct Dispatcher<H: Handler, M: Middleware> {
     handlers: H,
@@ -29,12 +29,12 @@ impl<H: Handler, M: Middleware> Dispatcher<H, M> {
 
 #[async_trait::async_trait]
 pub trait ProcessEvent {
-    async fn process_event(&self, raw_event: Update) -> CoreResult<()>;
+    async fn process_event(&self, raw_event: Update) -> DispatchResult<()>;
 }
 
 #[async_trait::async_trait]
 impl<H: Handler, M: Middleware> ProcessEvent for Dispatcher<H, M> {
-    async fn process_event(&self, raw_event: Update) -> CoreResult<()> {
+    async fn process_event(&self, raw_event: Update) -> DispatchResult<()> {
         let ctx = Context::new(raw_event, self.api_ctx.clone());
 
         if !self.middlewares.execute_pre_process(ctx.clone()).await? {

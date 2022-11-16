@@ -1,15 +1,12 @@
-/*use crate::errors::{APIError, APIResult};
+use crate::context::APIContext;
+use crate::errors::{APIError, APIResult};
 use crate::types::{responses::APIRequestError, FnErrorHandler};
 use serde_json::Value;
 use std::collections::HashMap;
 use std::future::Future;
 use std::sync::Arc;
-use crate::client::context::{APIRequestContext, SenderAPIRequest};
 
-pub struct ErrorHandlerParams<S: SenderAPIRequest> {
-    pub api_ctx: S,
-    pub error: APIRequestError,
-}
+pub type ErrorHandlerParams = (APIContext, APIRequestError);
 
 #[derive(Clone)]
 pub struct ErrorDispatcher {
@@ -76,13 +73,11 @@ impl ErrorDispatcher {
     pub async fn process_error(
         &self,
         error: APIRequestError,
-        api_ctx: impl SenderAPIRequest,
+        api_ctx: APIContext,
     ) -> APIResult<Value> {
-        let params = ErrorHandlerParams {
-            api_ctx,
-            error: error.clone(),
-        };
-        let return_info = ErrorHandlerResult::from(error.error_code);
+        let error_code = error.error_code;
+        let params = (api_ctx, error.clone());
+        let return_info = ErrorHandlerResult::from(error_code);
         let result = self.run_handler(params, &return_info).await?;
 
         if return_info == ErrorHandlerResult::Return {
@@ -102,7 +97,7 @@ impl ErrorDispatcher {
         params: ErrorHandlerParams,
         return_info: &ErrorHandlerResult,
     ) -> APIResult<ErrorHandlerResult> {
-        if let Some(handler) = self.handlers.get(&params.error.error_code) {
+        if let Some(handler) = self.handlers.get(&params.1.error_code) {
             let result = (*handler)(params).await?;
             if return_info == &ErrorHandlerResult::Return {
                 return Ok(result);
@@ -113,4 +108,3 @@ impl ErrorDispatcher {
         (self.default_handler_error)(params).await
     }
 }
-*/

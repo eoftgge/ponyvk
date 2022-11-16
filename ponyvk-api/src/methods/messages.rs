@@ -1,4 +1,4 @@
-use crate::client::context::APIContext;
+use crate::context::APIContext;
 use crate::errors::APIResult;
 use serde::Serialize;
 use std::future::Future;

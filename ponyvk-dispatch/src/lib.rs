@@ -8,5 +8,5 @@ pub mod middlewares;
 
 pub mod prelude {
     // TODO
-    pub use super::errors::CoreResult;
+    pub use super::errors::DispatchResult;
 }

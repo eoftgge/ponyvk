@@ -1,13 +1,12 @@
 use serde::Serialize;
-use std::sync::Arc;
 
 #[derive(Serialize)]
-pub struct RequestParams<T> {
+pub struct RequestParams<'a, T> {
     #[serde(rename = "lang")]
-    pub language: Arc<str>,
+    pub language: &'a str,
     pub access_token: String,
     #[serde(rename = "v")]
-    pub version: Arc<str>,
+    pub version: &'a str,
     #[serde(flatten)]
     pub flatten: T,
 }

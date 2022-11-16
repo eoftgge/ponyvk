@@ -1,5 +1,5 @@
 use crate::context::Context;
-use crate::errors::CoreResult;
+use crate::errors::DispatchResult;
 use async_trait::async_trait;
 use std::future::Future;
 
@@ -7,7 +7,7 @@ use super::ops::{AndFilter, NotFilter, OrFilter};
 
 #[async_trait]
 pub trait Filter: Send + Sync + 'static {
-    async fn check(&self, ctx: Context) -> CoreResult<bool>;
+    async fn check(&self, ctx: Context) -> DispatchResult<bool>;
 }
 
 pub trait OpsFilter<OldFilter: Filter, NewFilter: Filter> {
@@ -39,9 +39,9 @@ impl<OldFilter: Filter> UnitFilter<OldFilter> for OldFilter {
 impl<F, Fut> Filter for F
 where
     F: Fn(Context) -> Fut + Send + Sync + 'static,
-    Fut: Future<Output = CoreResult<bool>> + Send,
+    Fut: Future<Output = DispatchResult<bool>> + Send,
 {
-    async fn check(&self, ctx: Context) -> CoreResult<bool> {
+    async fn check(&self, ctx: Context) -> DispatchResult<bool> {
         (*self)(ctx).await
     }
 }

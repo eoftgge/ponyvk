@@ -1,10 +1,10 @@
 use crate::cons::Cons;
 use crate::context::Context;
-use crate::errors::CoreResult;
+use crate::errors::DispatchResult;
 use async_trait::async_trait;
 
-pub type MiddlewarePostResult = CoreResult<()>;
-pub type MiddlewarePreResult = CoreResult<bool>; // todo: maybe normalniy result pre sdelat..
+pub type MiddlewarePostResult = DispatchResult<()>;
+pub type MiddlewarePreResult = DispatchResult<bool>; // todo: maybe normalniy result pre sdelat..
 
 #[async_trait]
 pub trait Middleware: Send + Sync + 'static {

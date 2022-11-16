@@ -1,3 +1,4 @@
+use crate::context::error_dispatcher::ErrorDispatcher;
 use crate::errors::APIResult;
 use crate::tokens::token::BaseGetToken;
 use crate::types::params::RequestParams;
@@ -6,25 +7,14 @@ use ponyvk_http::prelude::http_types::{Body, Request};
 use serde::Serialize;
 use std::fmt::{Debug, Formatter};
 use std::sync::Arc;
-// use crate::client::error_dispatcher::ErrorDispatcher;
 
+#[derive(Clone)]
 pub struct APIOptions {
     http_client: Arc<dyn SenderHttpClient>,
     getter_token: Arc<dyn BaseGetToken>,
-    version: Arc<str>,
-    language: Arc<str>,
-    // error_dispatcher: ErrorDispatcher,
-}
-
-impl Clone for APIOptions {
-    fn clone(&self) -> Self {
-        Self {
-            http_client: Arc::clone(&self.http_client),
-            getter_token: Arc::clone(&self.getter_token),
-            version: Arc::clone(&self.version),
-            language: Arc::clone(&self.language),
-        }
-    }
+    version: String,
+    language: String,
+    error_dispatcher: ErrorDispatcher,
 }
 
 impl Debug for APIOptions {
@@ -41,9 +31,9 @@ impl APIOptions {
         Self {
             http_client: Arc::new(sender),
             getter_token: Arc::new(getter_token),
-            // error_dispatcher: ErrorDispatcher::new(),
-            version: Arc::from(crate::API_VERSION),
-            language: Arc::from(crate::API_LANG),
+            version: crate::API_VERSION.into(),
+            language: crate::API_LANG.into(),
+            error_dispatcher: ErrorDispatcher::new(),
         }
     }
 
@@ -59,24 +49,33 @@ impl APIOptions {
 
     #[inline]
     pub fn version(&self) -> &str {
-        &*self.version
+        &self.version
+    }
+
+    #[inline]
+    pub fn version_mut(&mut self) -> &mut String {
+        &mut self.version
     }
 
     #[inline]
     pub fn language(&self) -> &str {
-        &*self.language
+        &self.language
     }
 
-    /*    #[inline]
+    #[inline]
+    pub fn language_mut(&mut self) -> &mut String {
+        &mut self.language
+    }
+
+    #[inline]
     pub fn error_dispatcher(&self) -> &ErrorDispatcher {
         &self.error_dispatcher
-    }*/
+    }
 
-    /*    #[inline]
-        pub fn error_dispatcher_mut(&mut self) -> &mut ErrorDispatcher {
-            &mut self.error_dispatcher
-        }
-    */
+    #[inline]
+    pub fn error_dispatcher_mut(&mut self) -> &mut ErrorDispatcher {
+        &mut self.error_dispatcher
+    }
 
     pub(crate) fn create_request<T: Serialize>(
         &self,
@@ -88,8 +87,8 @@ impl APIOptions {
         let mut request = Request::post(&*url);
         let form = RequestParams {
             access_token,
-            version: Arc::clone(&self.version),
-            language: Arc::clone(&self.language),
+            version: self.version(),
+            language: self.language(),
             flatten: method_params,
         };
         request.set_body(Body::from_form(&form)?);

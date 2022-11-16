@@ -1,11 +1,11 @@
-use crate::errors::HTTPResult;
+use crate::errors::HttpResult;
 use http_types::{Request, Response};
 
-/// ## Customizable HTTP client
+/// ## Customizable HTTP context
 /// Examples:
 /// ```rs
 /// pub struct ExampleHTTPClient {
-///     client: HTTPClient,
+///     context: HTTPClient,
 /// }
 ///
 /// #[async_trait]
@@ -17,5 +17,5 @@ use http_types::{Request, Response};
 /// ```
 #[async_trait::async_trait]
 pub trait SenderHttpClient: Send + Sync + 'static {
-    async fn send(&self, request: Request) -> HTTPResult<Response>;
+    async fn send(&self, request: Request) -> HttpResult<Response>;
 }

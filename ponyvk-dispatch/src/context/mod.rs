@@ -6,7 +6,7 @@ pub mod prelude {
     pub use super::message::{GetArgs, ShortCut};
 }
 
-use ponyvk_api::client::context::APIContext;
+use ponyvk_api::context::APIContext;
 use ponyvk_updates::Update;
 use std::sync::Arc;
 use std::time::{Duration, Instant};

@@ -1,5 +1,5 @@
 pub mod api;
-pub mod client;
+pub mod context;
 pub mod errors;
 pub mod local_macros;
 pub mod methods;

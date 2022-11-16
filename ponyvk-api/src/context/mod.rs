@@ -1,13 +1,17 @@
-use crate::client::options::APIOptions;
+pub mod error_dispatcher;
+pub mod options;
+
+use crate::context::options::APIOptions;
 use crate::errors::{APIError, APIResult};
 use crate::types::responses::APIResponse;
 use serde::de::DeserializeOwned;
 use serde::Serialize;
 use std::fmt::{Debug, Formatter};
+use std::sync::Arc;
 
 #[derive(Clone)]
 pub struct APIContext {
-    options: APIOptions,
+    options: Arc<APIOptions>,
 }
 
 impl Debug for APIContext {
@@ -21,7 +25,9 @@ impl Debug for APIContext {
 
 impl APIContext {
     pub fn new(options: APIOptions) -> Self {
-        Self { options }
+        Self {
+            options: Arc::new(options),
+        }
     }
 
     #[inline]
@@ -49,14 +55,14 @@ impl APIContext {
         match response {
             APIResponse::Response(value) => Ok(value),
             APIResponse::Error(error) => {
-                // if let Ok(response) = self
-                //     .options()
-                //     .error_dispatcher()
-                //     .process_error(error.clone(), self.clone())
-                //     .await
-                // {
-                //     return Ok(from_value(response)?);
-                // }
+                if let Ok(response) = self
+                    .options()
+                    .error_dispatcher()
+                    .process_error(error.clone(), self.clone())
+                    .await
+                {
+                    return Ok(serde_json::from_value(response)?);
+                }
                 Err(APIError::APIRequest(error))
             }
             APIResponse::ExecuteErrors(_) => Err(APIError::from(

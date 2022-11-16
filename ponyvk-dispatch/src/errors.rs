@@ -3,7 +3,7 @@ use ponyvk_updates::errors::UpdatesError;
 use thiserror::Error;
 
 #[derive(Error, Debug)]
-pub enum CoreError {
+pub enum DispatchError {
     #[error("{0}")]
     API(#[from] APIError),
     #[error("{0}")]
@@ -12,4 +12,4 @@ pub enum CoreError {
     Other(#[from] anyhow::Error),
 }
 
-pub type CoreResult<T, E = CoreError> = Result<T, E>;
+pub type DispatchResult<T, E = DispatchError> = Result<T, E>;

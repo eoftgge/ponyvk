@@ -7,7 +7,7 @@ async fn test_api() {
 
     let api_ctx = api.create_context();
     let response = api_ctx
-        .api_request_raw(
+        .api_request::<serde_json::Value>(
             "users.get",
             serde_json::json!({
                 "user_ids": 1

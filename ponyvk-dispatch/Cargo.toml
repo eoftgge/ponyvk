@@ -1,5 +1,5 @@
 [package]
-name = "ponyvk-core"
+name = "ponyvk-dispatch"
 version = "0.1.0"
 edition = "2021"
 

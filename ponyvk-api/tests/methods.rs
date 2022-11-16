@@ -6,10 +6,10 @@ async fn test_methods() {
     *api.default_options_mut().language_mut() = "en".into();
 
     let api_ctx = api.create_context();
-    let _ = api_ctx
-        .messages()
-        .send()
-        .random_id(0)
-        .message("val")
-        .peer_id(2_000_001);
+    // let _ = api_ctx
+    //     .messages()
+    //     .send()
+    //     .random_id(0)
+    //     .message("val")
+    //     .peer_id(2_000_001);
 }

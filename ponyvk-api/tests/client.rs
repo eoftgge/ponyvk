@@ -1,13 +1,13 @@
-use ponyvk_api::client::context::ResultContext;
-use ponyvk_api::client::default::DefaultAPIClient;
-use ponyvk_api::client::factory::TraitAPIClient;
+use ponyvk_api::context::context::ResultContext;
+use ponyvk_api::context::default::DefaultAPIClient;
+use ponyvk_api::context::factory::TraitAPIClient;
 use ponyvk_api::types::MethodParams;
-use ponyvk_http::extensions::reqwest::ReqwestHTTPClient;
+use ponyvk_http::extensions::reqwest::ReqwestHttpClient;
 
 #[tokio::test]
 async fn test_client() {
     let token = env!("BOT_TOKEN");
-    let http = ReqwestHTTPClient::new();
+    let http = ReqwestHttpClient::new();
     let client = DefaultAPIClient::new(http);
     let params = MethodParams {
         access_token: token.into(),

@@ -6,11 +6,11 @@ use std::str::FromStr;
 use surf::{Client, Config};
 
 #[derive(Clone, Default)]
-pub struct SurfHTTPClient {
+pub struct SurfHttpClient {
     client: Client,
 }
 
-impl SurfHTTPClient {
+impl SurfHttpClient {
     pub fn new() -> Self {
         Self {
             client: Config::new().try_into().unwrap(),
@@ -23,8 +23,8 @@ impl SurfHTTPClient {
 }
 
 #[async_trait]
-impl SenderHttpClient for SurfHTTPClient {
-    async fn send(&self, request: http_types::Request) -> HTTPResult<http_types::Response> {
+impl SenderHttpClient for SurfHttpClient {
+    async fn send(&self, request: http_types::Request) -> HttpResult<http_types::Response> {
         let request = surf::Request::try_from_async(NewTypeRequest(request)).await?;
         let response = self.client.send(request).await?;
 
