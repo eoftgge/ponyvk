@@ -1,9 +1,9 @@
+use crate::http::SenderHttpClient;
 use crate::prelude::*;
 use async_trait::async_trait;
 use ponyvk_utils::from::AsyncTryFrom;
 use reqwest::Client;
 use std::str::FromStr;
-use crate::http::SenderHttpClient;
 
 #[derive(Clone, Default)]
 pub struct ReqwestHTTPClient {

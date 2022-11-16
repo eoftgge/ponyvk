@@ -1,20 +1,16 @@
+use crate::client::options::APIOptions;
 use crate::errors::{APIError, APIResult};
-use crate::types::{responses::APIResponse};
+use crate::types::responses::APIResponse;
 use serde::de::DeserializeOwned;
 use serde::Serialize;
-use serde_json::from_value;
 use std::fmt::{Debug, Formatter};
-use std::sync::Arc;
-use crate::client::options::APIOptions;
-use crate::client::sender::SenderHttpRequest;
-use crate::tokens::token::BaseGetToken;
 
 #[derive(Clone)]
-pub struct APIRequestContext<S: SenderHttpRequest, G: BaseGetToken> {
-    options: Arc<APIOptions<S, G>>,
+pub struct APIContext {
+    options: APIOptions,
 }
 
-impl<S: SenderHttpRequest, G: BaseGetToken> Debug for APIRequestContext<S, G> {
+impl Debug for APIContext {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("APIRequestContext")
             .field("version", &self.options.version())
@@ -23,42 +19,34 @@ impl<S: SenderHttpRequest, G: BaseGetToken> Debug for APIRequestContext<S, G> {
     }
 }
 
-impl<S: SenderHttpRequest, G: BaseGetToken> APIRequestContext<S, G> {
-    pub fn new(options: APIOptions<S, G>) -> Self {
-        Self {
-            options: Arc::new(options),
-        }
+impl APIContext {
+    pub fn new(options: APIOptions) -> Self {
+        Self { options }
     }
 
     #[inline]
-    pub fn options(&self) -> &APIOptions<S, G> {
-        &*self.options
+    pub fn options(&self) -> &APIOptions {
+        &self.options
     }
-}
 
-#[async_trait::async_trait]
-pub trait SenderAPIRequest: Send + Sync + 'static {
-    async fn api_request<Response: DeserializeOwned + Debug>(
+    pub async fn api_request<Response: DeserializeOwned + Debug>(
         &self,
-        name: &'static str,
-        params: impl Serialize + Send,
-    ) -> APIResult<Response>;
-}
-
-#[async_trait::async_trait]
-impl<S: SenderHttpRequest + Clone, G: BaseGetToken + Clone> SenderAPIRequest for APIRequestContext<S, G> {
-    async fn api_request<Response: DeserializeOwned + Debug>(
-        &self,
-        name: &'static str,
-        params: impl Serialize + Send
+        method_name: &'static str,
+        method_params: impl Serialize + Send,
     ) -> APIResult<Response> {
-        let token = self.options.token().get_token().await;
-        let params = self.options.create_request_params(params, token)?;
-        let response = self.options.sender()
-            .send(name.into(), params)
+        let access_token = self.options.getter_token().get_token().await;
+        let request = self
+            .options
+            .create_request(access_token, method_name, method_params)?;
+        let response = self
+            .options
+            .http_client()
+            .send(request)
+            .await?
+            .body_json::<APIResponse<Response>>()
             .await?;
 
-        match from_value::<APIResponse<Response>>(response)? {
+        match response {
             APIResponse::Response(value) => Ok(value),
             APIResponse::Error(error) => {
                 // if let Ok(response) = self
@@ -75,7 +63,5 @@ impl<S: SenderHttpRequest + Clone, G: BaseGetToken + Clone> SenderAPIRequest for
                 "The API responded with neither a response nor an error!",
             )),
         }
-
-
     }
 }

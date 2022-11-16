@@ -1,2 +1,2 @@
-pub mod handler;
 pub mod callable;
+pub mod handler;

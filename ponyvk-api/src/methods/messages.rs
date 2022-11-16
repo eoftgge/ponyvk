@@ -1,4 +1,4 @@
-/*use crate::context::APIRequestContext;
+use crate::client::context::APIContext;
 use crate::errors::APIResult;
 use serde::Serialize;
 use std::future::Future;
@@ -11,11 +11,11 @@ pub struct MessagesSendBuilder {
     peer_id: i64,
 
     #[serde(skip)]
-    api_ctx: APIRequestContext,
+    api_ctx: APIContext,
 }
 
 impl MessagesSendBuilder {
-    pub fn new(api_ctx: APIRequestContext) -> Self {
+    pub fn new(api_ctx: APIContext) -> Self {
         Self {
             api_ctx,
             message: None,
@@ -58,11 +58,11 @@ impl std::future::IntoFuture for MessagesSendBuilder {
 }
 
 pub struct MethodsMessages {
-    api_ctx: APIRequestContext,
+    api_ctx: APIContext,
 }
 
 impl MethodsMessages {
-    pub fn new(api_ctx: APIRequestContext) -> Self {
+    pub fn new(api_ctx: APIContext) -> Self {
         Self { api_ctx }
     }
 
@@ -70,4 +70,3 @@ impl MethodsMessages {
         MessagesSendBuilder::new(self.api_ctx.clone())
     }
 }
-*/

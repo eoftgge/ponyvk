@@ -4,20 +4,20 @@ use crate::errors::CoreResult;
 use crate::filters::filter::Filter;
 use async_trait::async_trait;
 
-pub struct TextFilter {
-    pub text: &'static str,
+pub struct TextFilter<const N: usize> {
+    pub texts: [&'static str; N],
 }
 
-impl TextFilter {
+impl<const N: usize> TextFilter<N> {
     #[inline]
-    pub fn new(text: &'static str) -> Self {
-        Self { text }
+    pub const fn new(texts: [&'static str; N]) -> Self {
+        Self { texts }
     }
 }
 
 #[async_trait]
-impl Filter for TextFilter {
+impl<const N: usize> Filter for TextFilter<N> {
     async fn check(&self, ctx: Context) -> CoreResult<bool> {
-        Ok(ctx.text() == Some(self.text))
+        Ok(self.texts.contains(&ctx.text().unwrap()))
     }
 }

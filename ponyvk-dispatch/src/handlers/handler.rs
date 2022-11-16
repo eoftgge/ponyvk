@@ -1,8 +1,7 @@
-use crate::{context::Context, prelude::CoreResult, filters::filter::Filter};
 use crate::cons::Cons;
+use crate::{context::Context, filters::filter::Filter, prelude::CoreResult};
 
 use super::callable::Callable;
-
 
 #[async_trait::async_trait]
 pub trait Handler: Send + Sync + 'static {
@@ -22,21 +21,19 @@ impl Handler for () {
     }
 }
 
-pub struct ManageHandler<C: Callable, F: Filter> {
+pub struct Route<C: Callable, F: Filter> {
     callable: C,
     filter: F,
 }
 
-impl<C: Callable, F: Filter> ManageHandler<C, F> {
+impl<C: Callable, F: Filter> Route<C, F> {
     pub fn new(callable: C, filter: F) -> Self {
-        Self {
-            callable, filter
-        }
+        Self { callable, filter }
     }
 }
 
 #[async_trait::async_trait]
-impl<C: Callable, F: Filter> Handler for ManageHandler<C, F> {
+impl<C: Callable, F: Filter> Handler for Route<C, F> {
     async fn is_suitable(&self, ctx: Context) -> CoreResult<bool> {
         self.filter.check(ctx).await
     }

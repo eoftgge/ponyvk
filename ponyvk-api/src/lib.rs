@@ -5,7 +5,6 @@ pub mod local_macros;
 pub mod methods;
 pub mod tokens;
 pub mod types;
-pub mod utils;
 
 pub mod prelude {
     pub use crate::api::API;

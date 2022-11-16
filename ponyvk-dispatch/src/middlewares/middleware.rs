@@ -1,7 +1,7 @@
+use crate::cons::Cons;
 use crate::context::Context;
 use crate::errors::CoreResult;
 use async_trait::async_trait;
-use crate::cons::Cons;
 
 pub type MiddlewarePostResult = CoreResult<()>;
 pub type MiddlewarePreResult = CoreResult<bool>; // todo: maybe normalniy result pre sdelat..
@@ -23,7 +23,7 @@ impl Middleware for () {}
 impl<F: Middleware, S: Middleware> Middleware for Cons<F, S> {
     async fn execute_pre_process(&self, ctx: Context) -> MiddlewarePreResult {
         if !self.0.execute_pre_process(ctx.clone()).await? {
-            return Ok(false)
+            return Ok(false);
         }
 
         self.1.execute_pre_process(ctx).await

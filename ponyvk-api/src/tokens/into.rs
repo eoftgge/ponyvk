@@ -1,5 +1,4 @@
 use crate::tokens::token::{BaseGetToken, SingleGetToken};
-use std::sync::Arc;
 
 pub trait IntoToken {
     type Out: BaseGetToken;
@@ -19,13 +18,15 @@ impl IntoToken for &str {
     type Out = SingleGetToken;
 
     fn into_token(self) -> Self::Out {
-        SingleGetToken { access_token: self.into(), }
+        SingleGetToken {
+            access_token: self.into(),
+        }
     }
 }
 
 impl IntoToken for String {
     type Out = SingleGetToken;
-    
+
     fn into_token(self) -> Self::Out {
         SingleGetToken { access_token: self }
     }

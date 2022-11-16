@@ -1,10 +1,10 @@
+pub mod cons;
 pub mod context;
 pub mod dispatcher;
 pub mod errors;
 pub mod filters;
-pub mod middlewares;
 pub mod handlers;
-pub mod cons;
+pub mod middlewares;
 
 pub mod prelude {
     // TODO

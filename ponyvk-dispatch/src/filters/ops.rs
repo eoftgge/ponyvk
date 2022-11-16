@@ -1,5 +1,5 @@
-use crate::{prelude::CoreResult, context::Context};
 use super::filter::Filter;
+use crate::{context::Context, prelude::CoreResult};
 
 pub struct OrFilter<First: Filter, Second: Filter>(pub(crate) First, pub(crate) Second);
 

@@ -2,6 +2,8 @@ use crate::errors::{UpdatesError, UpdatesResult};
 use crate::longpoll::options::LongPollOptions;
 use crate::Update;
 use async_recursion::async_recursion;
+use ponyvk_api::client::context::APIContext;
+use ponyvk_http::http::SenderHttpClient;
 use ponyvk_http::prelude::{
     http_types::{Body, Method, Request, Url},
     HttpError,
@@ -9,18 +11,16 @@ use ponyvk_http::prelude::{
 use ponyvk_types::params::groups::GroupsGetLongPollServerParams;
 use ponyvk_types::responses::groups::GroupsGetLongPollServerResponse;
 use std::str::FromStr;
-use ponyvk_api::client::context::SenderAPIRequest;
-use ponyvk_http::http::SenderHttpClient;
 
-pub struct BotLongPoll<C: SenderAPIRequest, H: SenderHttpClient> {
-    api_ctx: C,
+pub struct BotLongPoll<H: SenderHttpClient> {
+    api_ctx: APIContext,
     options: LongPollOptions,
     group_id: u64,
     http_client: H,
 }
 
-impl<C: SenderAPIRequest, H: SenderHttpClient> BotLongPoll<C, H> {
-    pub async fn new(api_ctx: C, group_id: u64, http_client: H) -> UpdatesResult<Self> {
+impl<H: SenderHttpClient> BotLongPoll<H> {
+    pub async fn new(api_ctx: APIContext, group_id: u64, http_client: H) -> UpdatesResult<Self> {
         let mut longpoll = Self {
             group_id,
             http_client,

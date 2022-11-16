@@ -1,26 +1,44 @@
+use std::sync::Arc;
+use crate::cons::{Cons, HCons};
 use crate::context::Context;
 use crate::errors::CoreResult;
 use crate::handlers::handler::Handler;
 use crate::middlewares::middleware::Middleware;
+use ponyvk_api::client::context::APIContext;
 use ponyvk_updates::Update;
-use crate::cons::{Cons, HCons};
 
 pub struct Dispatcher<H: Handler, M: Middleware> {
     handlers: H,
     middlewares: M,
-    api_ctx: APIRequestContext,
+    api_ctx: APIContext,
 }
 
 impl<H: Handler, M: Middleware> Dispatcher<H, M> {
-    pub fn new(api_ctx: APIRequestContext, handlers: H, middlewares: M) -> Self {
-        Self { api_ctx, handlers, middlewares }
+    pub fn new(api_ctx: APIContext, handlers: H, middlewares: M) -> Self {
+        Self {
+            api_ctx,
+            handlers,
+            middlewares,
+        }
     }
 
-    pub async fn process_event(&self, revent: Update) -> CoreResult<()> {
-        let ctx = Context::new(revent, self.api_ctx.clone());
+    pub fn into_arc(self) -> Arc<Self> {
+        Arc::new(self)
+    }
+}
+
+#[async_trait::async_trait]
+pub trait ProcessEvent {
+    async fn process_event(&self, raw_event: Update) -> CoreResult<()>;
+}
+
+#[async_trait::async_trait]
+impl<H: Handler, M: Middleware> ProcessEvent for Dispatcher<H, M> {
+    async fn process_event(&self, raw_event: Update) -> CoreResult<()> {
+        let ctx = Context::new(raw_event, self.api_ctx.clone());
 
         if !self.middlewares.execute_pre_process(ctx.clone()).await? {
-            return Ok(())
+            return Ok(());
         }
         if self.handlers.is_suitable(ctx.clone()).await? {
             self.handlers.handle(ctx.clone()).await?;
@@ -51,20 +69,27 @@ where
 }
 
 pub trait PushMiddleware<NewMiddleware: Middleware, OldMiddleware: Middleware, H: Handler> {
-    fn push_middleware(self, new: NewMiddleware) -> Dispatcher<H, Cons<OldMiddleware, NewMiddleware>>;
+    fn push_middleware(
+        self,
+        new: NewMiddleware,
+    ) -> Dispatcher<H, Cons<OldMiddleware, NewMiddleware>>;
 }
 
-impl<NewMiddleware, OldMiddleware, H> PushMiddleware<NewMiddleware, OldMiddleware, H> for Dispatcher<H, OldMiddleware>
+impl<NewMiddleware, OldMiddleware, H> PushMiddleware<NewMiddleware, OldMiddleware, H>
+    for Dispatcher<H, OldMiddleware>
 where
     OldMiddleware: Middleware,
     NewMiddleware: Middleware,
     H: Handler,
 {
-    fn push_middleware(self, new: NewMiddleware) -> Dispatcher<H, Cons<OldMiddleware, NewMiddleware>> {
+    fn push_middleware(
+        self,
+        new: NewMiddleware,
+    ) -> Dispatcher<H, Cons<OldMiddleware, NewMiddleware>> {
         Dispatcher {
             handlers: self.handlers,
             middlewares: self.middlewares.cons(new),
-            api_ctx: self.api_ctx
+            api_ctx: self.api_ctx,
         }
     }
 }

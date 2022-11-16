@@ -1,9 +1,9 @@
-use std::future::Future;
 use crate::context::Context;
 use crate::errors::CoreResult;
 use async_trait::async_trait;
+use std::future::Future;
 
-use super::ops::{OrFilter, AndFilter, NotFilter};
+use super::ops::{AndFilter, NotFilter, OrFilter};
 
 #[async_trait]
 pub trait Filter: Send + Sync + 'static {
