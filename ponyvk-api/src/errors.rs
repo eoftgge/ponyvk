@@ -1,4 +1,4 @@
-use crate::types::responses::APIRequestError;
+use crate::types::responses::APIResponseError;
 use ponyvk_http::prelude::{http_types::Error as HTError, HttpError};
 use thiserror::Error;
 
@@ -6,10 +6,10 @@ use thiserror::Error;
 pub enum APIError {
     #[error("{0}")]
     HTTP(#[from] HttpError),
-    #[error("Error during de/serialization: {0}")]
-    Serde(#[from] serde_json::Error),
+    #[error("Error during operation with serde_json: {0}")]
+    Json(#[from] serde_json::Error),
     #[error("APIError({}) - {}", .0.error_code, .0.error_msg)]
-    APIRequest(APIRequestError),
+    APIRequest(APIResponseError),
     #[error("Internal error: {0}")]
     Internal(String),
     #[error("Unsuccessful API request")]

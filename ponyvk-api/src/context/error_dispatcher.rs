@@ -1,33 +1,69 @@
 use crate::context::APIContext;
 use crate::errors::{APIError, APIResult};
-use crate::types::{responses::APIRequestError, FnErrorHandler};
+use crate::types::responses::APIResponseError;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::future::Future;
 use std::sync::Arc;
 
-pub type ErrorHandlerParams = (APIContext, APIRequestError);
+#[async_trait::async_trait]
+pub trait ErrorHandler: Send + Sync + 'static {
+    async fn handle(
+        self: Arc<Self>,
+        api_ctx: APIContext,
+        error: APIResponseError,
+    ) -> APIResult<ErrorHandlerResult>;
+}
+
+#[async_trait::async_trait]
+impl<F, Fut> ErrorHandler for F
+where
+    F: Fn(APIContext, APIResponseError) -> Fut + Send + Sync + 'static,
+    Fut: Future<Output = APIResult<ErrorHandlerResult>> + Send + Sync + 'static,
+{
+    async fn handle(
+        self: Arc<Self>,
+        api_ctx: APIContext,
+        error: APIResponseError,
+    ) -> APIResult<ErrorHandlerResult> {
+        (self)(api_ctx, error).await
+    }
+}
+
+#[async_trait::async_trait]
+impl ErrorHandler for () {
+    async fn handle(
+        self: Arc<Self>,
+        _: APIContext,
+        _: APIResponseError,
+    ) -> APIResult<ErrorHandlerResult> {
+        Ok(ErrorHandlerResult::None)
+    }
+}
 
 #[derive(Clone)]
 pub struct ErrorDispatcher {
-    default_handler_error: FnErrorHandler,
-    handlers: HashMap<i32, FnErrorHandler>,
+    default_handler_error: Arc<dyn ErrorHandler>,
+    handlers: HashMap<i32, Arc<dyn ErrorHandler>>,
 }
 
 #[derive(PartialEq, Eq)]
 pub enum ErrorHandlerResult {
-    NoDefaultHandler,
-    Return,
-    NoReturn,
     None,
     APIResponse(Value),
 }
 
-impl From<i32> for ErrorHandlerResult {
+#[derive(PartialEq, Eq)]
+pub enum ErrorHandlerReturn {
+    Yes,
+    No,
+}
+
+impl From<i32> for ErrorHandlerReturn {
     fn from(code: i32) -> Self {
         match code {
-            1 | 6 | 14 => Self::NoReturn,
-            _ => Self::Return,
+            1 | 6 | 14 => Self::No,
+            _ => Self::Yes,
         }
     }
 }
@@ -41,70 +77,55 @@ impl Default for ErrorDispatcher {
 impl ErrorDispatcher {
     pub fn new() -> Self {
         Self {
-            default_handler_error: Arc::new(|_| {
-                Box::pin(async { Ok(ErrorHandlerResult::NoDefaultHandler) })
-            }),
+            default_handler_error: Arc::new(()),
             handlers: HashMap::new(),
         }
     }
 
-    pub fn set_default_error_handler<F>(
-        &mut self,
-        default_handler_error: fn(ErrorHandlerParams) -> F,
-    ) where
-        F: Future<Output = APIResult<ErrorHandlerResult>> + 'static + Send,
-    {
-        self.default_handler_error = Arc::new(move |err| Box::pin(default_handler_error(err)));
+    pub fn set_default_error_handler(&mut self, default_error_handler: impl ErrorHandler) {
+        self.default_handler_error = Arc::new(default_error_handler);
     }
 
-    pub fn insert_error_handler<F>(
-        &mut self,
-        error_code: i32,
-        error_handler: fn(ErrorHandlerParams) -> F,
-    ) where
-        F: Future<Output = APIResult<ErrorHandlerResult>> + 'static + Send,
-    {
-        self.handlers.insert(
-            error_code,
-            Arc::new(move |err| Box::pin(error_handler(err))),
-        );
+    pub fn insert_error_handler(&mut self, error_code: i32, error_handler: impl ErrorHandler) {
+        self.handlers.insert(error_code, Arc::new(error_handler));
     }
 
     pub async fn process_error(
         &self,
-        error: APIRequestError,
+        error: APIResponseError,
         api_ctx: APIContext,
     ) -> APIResult<Value> {
         let error_code = error.error_code;
-        let params = (api_ctx, error.clone());
-        let return_info = ErrorHandlerResult::from(error_code);
-        let result = self.run_handler(params, &return_info).await?;
+        let return_info = ErrorHandlerReturn::from(error_code);
+        let result = self
+            .run_handler(api_ctx, error.clone(), &return_info)
+            .await?;
 
-        if return_info == ErrorHandlerResult::Return {
-            if result == ErrorHandlerResult::NoDefaultHandler || result == ErrorHandlerResult::None
-            {
-                return Err(APIError::APIRequest(error.clone()));
-            } else if let ErrorHandlerResult::APIResponse(response) = result {
-                return Ok(response);
-            }
+        match return_info {
+            ErrorHandlerReturn::Yes => match result {
+                ErrorHandlerResult::None => Err(APIError::APIRequest(error.clone())),
+                ErrorHandlerResult::APIResponse(response) => Ok(response),
+            },
+            ErrorHandlerReturn::No => Err(APIError::APIRequest(error.clone())),
         }
-
-        Err(APIError::APIRequest(error.clone()))
     }
 
     async fn run_handler(
         &self,
-        params: ErrorHandlerParams,
-        return_info: &ErrorHandlerResult,
+        api_ctx: APIContext,
+        error: APIResponseError,
+        return_info: &ErrorHandlerReturn,
     ) -> APIResult<ErrorHandlerResult> {
-        if let Some(handler) = self.handlers.get(&params.1.error_code) {
-            let result = (*handler)(params).await?;
-            if return_info == &ErrorHandlerResult::Return {
+        if let Some(handler) = self.handlers.get(&error.error_code) {
+            let result = Arc::clone(handler).handle(api_ctx, error).await?;
+            if let ErrorHandlerReturn::Yes = return_info {
                 return Ok(result);
             }
 
             return Ok(ErrorHandlerResult::None);
         }
-        (self.default_handler_error)(params).await
+        Arc::clone(&self.default_handler_error)
+            .handle(api_ctx, error)
+            .await
     }
 }

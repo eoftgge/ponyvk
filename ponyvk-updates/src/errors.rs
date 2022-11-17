@@ -11,7 +11,7 @@ pub enum UpdatesError {
     #[error("{0}")]
     Http(#[from] HttpError),
     #[error("{0}")]
-    API(#[from] APIError)
+    API(#[from] APIError),
 }
 
 impl From<ponyvk_http::prelude::http_types::Error> for UpdatesError {

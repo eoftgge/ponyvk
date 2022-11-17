@@ -58,10 +58,10 @@ impl DependencyMap {
                     self.available_types()
                 )
             })
-            .clone()
             .inner
+            .clone()
             .downcast::<T>()
-            .expect("Checked by .unwrap_or_else()")
+            .unwrap()
     }
 
     fn available_types(&self) -> String {

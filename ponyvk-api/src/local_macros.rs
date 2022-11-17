@@ -1,33 +1,18 @@
-/*pub mod methods {
-    macro_rules! create_methods {
-        (
-            struct $category_ident:ident {
-                $(
-                    $method_ident:ident($method_params:ty) -> $method_response:ty
-                ),* $(,)?
-            }
-        ) => {
-            use $crate::errors::APIResult;
-            use $crate::context::APIRequestContext;
+#[macro_export]
+macro_rules! impl_into_future {
+    (
+        impl $builder:ident
+    ) => {
+        impl ::core::future::IntoFuture for $builder {
+            type Output = $crate::errors::APIResult<<Self as Payload>::Output>;
+            type IntoFuture = $crate::types::BoxFuture<'static, Self::Output>;
 
-            pub struct $category_ident {
-                api_ctx: APIRequestContext,
+            fn into_future(mut self) -> Self::IntoFuture {
+                ::std::boxed::Box::pin(async move {
+                    let api_ctx = self.api_ctx.take().unwrap();
+                    api_ctx.api_request(<Self as Payload>::NAME, self).await
+                })
             }
-
-            impl $category_ident {
-                pub fn new(api_ctx: APIRequestContext) -> Self {
-                    Self { api_ctx }
-                }
-
-                $(
-                    pub async fn $method_ident(&self, params: $method_params) -> APIResult<$method_response> {
-                        let name = format!("{}.{}", stringify!($category_ident), stringify!($method_ident));
-                        self.api_ctx.api_request(name, params).await
-                    }
-                )*
-            }
-        };
-    }
-    pub use create_methods;
+        }
+    };
 }
-*/

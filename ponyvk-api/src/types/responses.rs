@@ -2,7 +2,7 @@ use serde::Deserialize;
 use serde_json::{Map, Value};
 
 #[derive(Debug, Deserialize, Clone)]
-pub struct APIRequestError {
+pub struct APIResponseError {
     pub error_code: i32,
     pub error_msg: String,
     pub request_params: Vec<Value>,
@@ -12,6 +12,6 @@ pub struct APIRequestError {
 #[serde(rename_all = "snake_case")]
 pub enum APIResponse<T> {
     Response(T),
-    Error(APIRequestError),
+    Error(APIResponseError),
     ExecuteErrors(Map<String, Value>),
 }

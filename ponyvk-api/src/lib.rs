@@ -1,8 +1,9 @@
 pub mod api;
+pub mod categories;
 pub mod context;
 pub mod errors;
 pub mod local_macros;
-pub mod methods;
+pub mod requests;
 pub mod tokens;
 pub mod types;
 

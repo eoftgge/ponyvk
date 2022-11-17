@@ -43,8 +43,18 @@ impl APIOptions {
     }
 
     #[inline]
+    pub fn http_client_mut(&mut self) -> &mut Arc<dyn SenderHttpClient> {
+        &mut self.http_client
+    }
+
+    #[inline]
     pub fn getter_token(&self) -> &dyn BaseGetToken {
         &*self.getter_token
+    }
+
+    #[inline]
+    pub fn getter_token_mut(&mut self) -> &mut Arc<dyn BaseGetToken> {
+        &mut self.getter_token
     }
 
     #[inline]
@@ -80,10 +90,10 @@ impl APIOptions {
     pub(crate) fn create_request<T: Serialize>(
         &self,
         access_token: String,
-        method_name: &'static str,
+        method_name: impl Into<String>,
         method_params: T,
     ) -> APIResult<Request> {
-        let url = format!("https://api.vk.com/method/{}", method_name);
+        let url = format!("https://api.vk.com/method/{}", method_name.into());
         let mut request = Request::post(&*url);
         let form = RequestParams {
             access_token,

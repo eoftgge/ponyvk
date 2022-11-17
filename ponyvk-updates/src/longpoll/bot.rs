@@ -51,9 +51,7 @@ impl<H: SenderHttpClient> BotLongPoll<H> {
     }
 
     pub async fn get_updates(&mut self) -> UpdatesResult<Vec<Update>> {
-        let mut request = Request::post(
-            self.options.url()
-        );
+        let mut request = Request::post(self.options.url());
         request.set_body(Body::from_form(self.options.data())?);
 
         let response = self

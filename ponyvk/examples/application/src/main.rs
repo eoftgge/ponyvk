@@ -1,7 +1,5 @@
 use async_trait::async_trait;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use std::time::Duration;
 
 use ponyvk::dispatch::context::prelude::*;
 use ponyvk::dispatch::context::Context;
@@ -16,23 +14,14 @@ use ponyvk::prelude::API;
 use ponyvk::updates::errors::UpdatesResult;
 use ponyvk::updates::longpoll::bot::BotLongPoll;
 
-pub struct PingCallable {
-    at: AtomicBool,
-}
+pub struct PingCallable;
 
 const PING_FILTER: TextFilter<2> = TextFilter::new(["/ping", "/пинг"]);
 
 #[async_trait]
 impl Callable for PingCallable {
     async fn call(&self, ctx: Context) -> DispatchResult<()> {
-        let ns = ctx.elapsed().as_nanos();
-        if !self.at.load(Ordering::Relaxed) {
-            self.at.store(true, Ordering::Relaxed);
-            tokio::time::sleep(Duration::from_secs(2)).await;
-            ctx.answer("pong!").await?;
-            return Ok(());
-        }
-        ctx.answer(&format!("pong: {}ns", ns)).await?;
+        ctx.answer("pong").await?;
         Ok(())
     }
 }
@@ -43,17 +32,8 @@ async fn main() -> UpdatesResult<()> {
     let api = API::from(env!("BOT_TOKEN"));
     let api_ctx = api.create_context();
     let mut lp = BotLongPoll::new(api_ctx.clone(), group_id, ReqwestHttpClient::new()).await?;
-    let dp = Dispatcher::new(
-        api_ctx,
-        Route::new(
-            PingCallable {
-                at: AtomicBool::new(false),
-            },
-            PING_FILTER,
-        ),
-        (),
-    )
-    .into_arc();
+    let dp = Dispatcher::new(api_ctx, Route::new(PingCallable, PING_FILTER), ()).into_arc();
+
     let (sender, mut receiver) = tokio::sync::mpsc::channel(32);
 
     tokio::spawn(async move {

@@ -9,14 +9,12 @@ pub mod prelude {
 use ponyvk_api::context::APIContext;
 use ponyvk_updates::Update;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
 
 #[derive(Clone, Debug)]
 pub struct Context {
     // TODO: maybe add generic parameter (like Context<Message>)
     event: Arc<Update>, // TODO: support for user and bot
     api_ctx: APIContext,
-    instant: Instant,
 }
 
 impl Context {
@@ -24,19 +22,13 @@ impl Context {
     pub fn new(raw_event: Update, api_ctx: APIContext) -> Self {
         Self {
             api_ctx,
-            instant: Instant::now(),
             event: Arc::new(raw_event),
         }
     }
 
     #[inline]
-    pub fn elapsed(&self) -> Duration {
-        self.instant.elapsed()
-    }
-
-    #[inline]
     pub fn event(&self) -> Arc<Update> {
-        Arc::clone(&self.event)
+        Arc::clone(&self.event) // TODO: maybe implement std::ops::deref for event?
     }
 
     #[inline]
