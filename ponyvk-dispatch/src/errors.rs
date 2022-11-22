@@ -1,5 +1,6 @@
 use ponyvk_api::errors::APIError;
 use ponyvk_updates::errors::UpdatesError;
+use std::fmt::Debug;
 use thiserror::Error;
 
 #[derive(Error, Debug)]
@@ -8,8 +9,6 @@ pub enum DispatchError {
     API(#[from] APIError),
     #[error("{0}")]
     Updates(#[from] UpdatesError),
-    #[error(transparent)]
-    Other(#[from] anyhow::Error),
 }
 
 pub type DispatchResult<T, E = DispatchError> = Result<T, E>;

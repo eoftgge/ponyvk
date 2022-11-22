@@ -2,19 +2,22 @@ pub mod api;
 pub mod message;
 
 pub mod prelude {
-    pub use super::api::Answer;
-    pub use super::message::{GetArgs, ShortCut};
+    pub use super::api::Answer as _;
+    pub use super::message::{GetArgs as _, ShortCut as _};
+    pub use crate::context::Context;
 }
 
-use ponyvk_api::context::APIContext;
+use ponyvk_api::client::context::APIContext;
 use ponyvk_updates::Update;
 use std::sync::Arc;
+use std::time::Instant;
 
 #[derive(Clone, Debug)]
 pub struct Context {
     // TODO: maybe add generic parameter (like Context<Message>)
     event: Arc<Update>, // TODO: support for user and bot
     api_ctx: APIContext,
+    pub instant: Instant,
 }
 
 impl Context {
@@ -23,6 +26,7 @@ impl Context {
         Self {
             api_ctx,
             event: Arc::new(raw_event),
+            instant: Instant::now(),
         }
     }
 

@@ -1,4 +1,4 @@
-use crate::context::error_dispatcher::ErrorDispatcher;
+use crate::client::error_dispatcher::ErrorDispatcher;
 use crate::errors::APIResult;
 use crate::tokens::token::BaseGetToken;
 use crate::types::params::RequestParams;

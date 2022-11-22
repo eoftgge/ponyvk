@@ -1,6 +1,6 @@
-use ponyvk_api::api::API;
-use ponyvk_api::context::error_dispatcher::ErrorHandlerResult;
-use ponyvk_api::context::APIContext;
+use ponyvk_api::client::context::APIContext;
+use ponyvk_api::client::error_dispatcher::ErrorHandlerResult;
+use ponyvk_api::client::API;
 use ponyvk_api::errors::APIError;
 use ponyvk_api::types::responses::APIResponseError;
 

@@ -1,11 +1,11 @@
 use crate::errors::HttpResult;
 use http_types::{Request, Response};
 
-/// ## Customizable HTTP context
+/// ## Customizable HTTP client
 /// Examples:
 /// ```rs
 /// pub struct ExampleHTTPClient {
-///     context: HTTPClient,
+///     client: HTTPClient,
 /// }
 ///
 /// #[async_trait]

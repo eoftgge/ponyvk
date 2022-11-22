@@ -29,3 +29,4 @@ impl From<&str> for APIError {
 }
 
 pub type APIResult<T, E = APIError> = Result<T, E>;
+pub type HandlerResult<T> = Result<T, Box<dyn std::error::Error + Send + Sync + 'static>>;

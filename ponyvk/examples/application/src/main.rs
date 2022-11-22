@@ -1,14 +1,12 @@
-use async_trait::async_trait;
+#![feature(async_fn_in_trait)]
+#![allow(incomplete_features)]
+
+use ponyvk::api::errors::HandlerResult;
 use std::sync::Arc;
 
-use ponyvk::dispatch::context::prelude::*;
-use ponyvk::dispatch::context::Context;
-use ponyvk::dispatch::dispatcher::{Dispatcher, ProcessEvent};
-use ponyvk::dispatch::errors::DispatchResult;
-use ponyvk::dispatch::filters::builtins::TextFilter;
-
-use ponyvk::dispatch::handlers::callable::Callable;
-use ponyvk::dispatch::handlers::handler::Route;
+use ponyvk::dispatch::filters::builtins::texts::TextsFilter;
+use ponyvk::dispatch::handlers::prelude::*;
+use ponyvk::dispatch::prelude::*;
 use ponyvk::http::extensions::reqwest::ReqwestHttpClient;
 use ponyvk::prelude::API;
 use ponyvk::updates::errors::UpdatesResult;
@@ -16,12 +14,12 @@ use ponyvk::updates::longpoll::bot::BotLongPoll;
 
 pub struct PingCallable;
 
-const PING_FILTER: TextFilter<2> = TextFilter::new(["/ping", "/пинг"]);
+const PING_FILTER: TextsFilter<2> = TextsFilter::new(["/ping", "/пинг"]);
 
-#[async_trait]
 impl Callable for PingCallable {
-    async fn call(&self, ctx: Context) -> DispatchResult<()> {
-        ctx.answer("pong").await?;
+    async fn call(&self, ctx: Context) -> HandlerResult<()> {
+        ctx.answer(&format!("pong: {}ns", ctx.instant.elapsed().as_nanos()))
+            .await?;
         Ok(())
     }
 }
@@ -35,21 +33,20 @@ async fn main() -> UpdatesResult<()> {
     let dp = Dispatcher::new(api_ctx, Route::new(PingCallable, PING_FILTER), ()).into_arc();
 
     let (sender, mut receiver) = tokio::sync::mpsc::channel(32);
-
-    tokio::spawn(async move {
-        while let Ok(updates) = lp.get_updates().await {
-            for raw_update in updates {
+    let sender = async move {
+        while let Ok(raw_updates) = lp.get_updates().await {
+            for raw_update in raw_updates {
                 let _ = sender.send(raw_update).await;
             }
         }
-    });
+    };
+
+    tokio::spawn(sender);
 
     while let Some(raw_update) = receiver.recv().await {
         let dp = Arc::clone(&dp);
         tokio::spawn(async move {
-            if let Err(err) = dp.process_event(raw_update).await {
-                eprintln!("{}", err);
-            }
+            let _ = dp.process_event(raw_update).await;
         });
     }
 

@@ -1,7 +1,7 @@
 pub mod send;
 
 use crate::categories::prelude::send::MessagesSendBuilder;
-use crate::context::APIContext;
+use crate::client::context::APIContext;
 
 pub trait Messages {
     fn send(&self) -> MessagesSendBuilder;

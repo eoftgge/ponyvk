@@ -1,13 +1,11 @@
 use crate::context::Context;
-use crate::errors::DispatchResult;
-use async_trait::async_trait;
+use ponyvk_api::errors::HandlerResult;
 use std::future::Future;
 
 use super::ops::{AndFilter, NotFilter, OrFilter};
 
-#[async_trait]
 pub trait Filter: Send + Sync + 'static {
-    async fn check(&self, ctx: Context) -> DispatchResult<bool>;
+    async fn check(&self, ctx: Context) -> HandlerResult<bool>;
 }
 
 pub trait OpsFilter<OldFilter: Filter, NewFilter: Filter> {
@@ -35,13 +33,12 @@ impl<OldFilter: Filter> UnitFilter<OldFilter> for OldFilter {
     }
 }
 
-#[async_trait::async_trait]
 impl<F, Fut> Filter for F
 where
     F: Fn(Context) -> Fut + Send + Sync + 'static,
-    Fut: Future<Output = DispatchResult<bool>> + Send,
+    Fut: Future<Output = HandlerResult<bool>> + Send,
 {
-    async fn check(&self, ctx: Context) -> DispatchResult<bool> {
+    async fn check(&self, ctx: Context) -> HandlerResult<bool> {
         (*self)(ctx).await
     }
 }

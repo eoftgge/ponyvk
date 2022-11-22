@@ -9,7 +9,7 @@ fn benchmark_clone_context(c: &mut Criterion) {
     let raw_event = ponyvk::updates::Update::from("like event");
     let api_ctx = ponyvk::api::prelude::API::from("like token").create_context();
     let ctx = Context::new(raw_event, api_ctx);
-    c.bench_function("clone context", |b| {
+    c.bench_function("clone client", |b| {
         b.iter(|| check_context(black_box(&ctx)))
     });
 }

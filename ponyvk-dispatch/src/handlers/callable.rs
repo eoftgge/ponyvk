@@ -1,19 +1,18 @@
+use ponyvk_api::errors::HandlerResult;
 use std::future::Future;
 
-use crate::{context::Context, prelude::DispatchResult};
+use crate::context::Context;
 
-#[async_trait::async_trait]
 pub trait Callable: Send + Sync + 'static {
-    async fn call(&self, ctx: Context) -> DispatchResult<()>;
+    async fn call(&self, ctx: Context) -> HandlerResult<()>;
 }
 
-#[async_trait::async_trait]
 impl<Func, Fut> Callable for Func
 where
     Func: Fn(Context) -> Fut + Send + Sync + 'static,
-    Fut: Future<Output = DispatchResult<()>> + Send + Sync,
+    Fut: Future<Output = HandlerResult<()>> + Send + Sync,
 {
-    async fn call(&self, ctx: Context) -> DispatchResult<()> {
+    async fn call(&self, ctx: Context) -> HandlerResult<()> {
         (self)(ctx).await
     }
 }

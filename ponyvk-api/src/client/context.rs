@@ -1,7 +1,5 @@
-pub mod error_dispatcher;
-pub mod options;
-
-use crate::context::options::APIOptions;
+use crate::categories::messages::MethodsMessages;
+use crate::client::options::APIOptions;
 use crate::errors::{APIError, APIResult};
 use crate::types::responses::APIResponse;
 use serde::de::DeserializeOwned;
@@ -33,6 +31,11 @@ impl APIContext {
     #[inline]
     pub fn options(&self) -> &APIOptions {
         &self.options
+    }
+
+    #[inline]
+    pub fn messages(&self) -> MethodsMessages {
+        MethodsMessages::new(self.clone())
     }
 
     pub async fn api_request<Response: DeserializeOwned + Debug>(

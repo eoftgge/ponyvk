@@ -1,8 +1,9 @@
 use crate::errors::{UpdatesError, UpdatesResult};
 use crate::longpoll::options::LongPollOptions;
+use crate::longpoll::responses::LongPollResponse;
 use crate::Update;
 use async_recursion::async_recursion;
-use ponyvk_api::context::APIContext;
+use ponyvk_api::client::context::APIContext;
 use ponyvk_http::http::SenderHttpClient;
 use ponyvk_http::prelude::http_types::{Body, Request};
 use ponyvk_types::params::groups::GroupsGetLongPollServerParams;
@@ -31,15 +32,14 @@ impl<H: SenderHttpClient> BotLongPoll<H> {
     #[async_recursion]
     pub async fn handle_error(
         &mut self,
-        error_code: i64,
-        error_event: Update,
+        error_response: LongPollResponse,
     ) -> UpdatesResult<Vec<Update>> {
-        return match error_code {
+        return match error_response
+            .failed
+            .ok_or(UpdatesError::UnknownCode)?
+        {
             1 => {
-                self.options.data_mut().ts = error_event["ts"]
-                    .as_str()
-                    .ok_or_else(|| UpdatesError::UnknownField("ts".into()))?
-                    .into();
+                self.options.data_mut().ts = error_response.ts;
                 Ok(self.get_updates().await?)
             }
             2 | 3 => {
@@ -58,28 +58,15 @@ impl<H: SenderHttpClient> BotLongPoll<H> {
             .http_client
             .send(request)
             .await?
-            .body_json::<Update>()
+            .body_json::<LongPollResponse>()
             .await?;
 
-        match response.get("updates") {
+        match response.updates {
             Some(updates) => {
-                self.options.data_mut().ts = response["ts"]
-                    .as_str()
-                    .ok_or_else(|| UpdatesError::UnknownField("ts".into()))?
-                    .into();
-                Ok(updates
-                    .as_array()
-                    .ok_or_else(|| UpdatesError::UnknownField("updates".into()))?
-                    .to_vec())
+                self.options.data_mut().ts = response.ts;
+                Ok(updates)
             }
-            None => Ok(self
-                .handle_error(
-                    response["failed"]
-                        .as_i64()
-                        .ok_or_else(|| UpdatesError::UnknownField("failed".into()))?,
-                    response,
-                )
-                .await?),
+            None => Ok(self.handle_error(response).await?),
         }
     }
 

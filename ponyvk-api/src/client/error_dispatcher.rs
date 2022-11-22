@@ -1,4 +1,4 @@
-use crate::context::APIContext;
+use crate::client::APIContext;
 use crate::errors::{APIError, APIResult};
 use crate::types::responses::APIResponseError;
 use serde_json::Value;

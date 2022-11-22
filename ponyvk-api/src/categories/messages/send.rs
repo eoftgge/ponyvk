@@ -1,6 +1,6 @@
-use crate::context::APIContext;
+use crate::client::context::APIContext;
 use crate::impl_into_future;
-use crate::requests::payload::Payload;
+use crate::types::payload::Payload;
 use serde::Serialize;
 
 #[derive(Serialize, Default)]

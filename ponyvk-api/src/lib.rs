@@ -1,14 +1,12 @@
-pub mod api;
 pub mod categories;
-pub mod context;
+pub mod client;
 pub mod errors;
 pub mod local_macros;
-pub mod requests;
 pub mod tokens;
 pub mod types;
 
 pub mod prelude {
-    pub use crate::api::API;
+    pub use crate::client::API;
     pub use crate::errors::APIResult;
 }
 
