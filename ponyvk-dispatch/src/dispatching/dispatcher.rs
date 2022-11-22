@@ -1,9 +1,9 @@
 use crate::cons::{Cons, HCons};
 use crate::context::Context;
-use crate::errors::DispatchResult;
 use crate::handlers::handler::Handler;
 use crate::middlewares::middleware::Middleware;
-use ponyvk_api::context::APIContext;
+use ponyvk_api::client::context::APIContext;
+use ponyvk_api::errors::HandlerResult;
 use ponyvk_updates::Update;
 use std::sync::Arc;
 
@@ -14,6 +14,7 @@ pub struct Dispatcher<H: Handler, M: Middleware> {
 }
 
 impl<H: Handler, M: Middleware> Dispatcher<H, M> {
+    // todo: builder
     pub fn new(api_ctx: APIContext, handlers: H, middlewares: M) -> Self {
         Self {
             api_ctx,
@@ -27,16 +28,13 @@ impl<H: Handler, M: Middleware> Dispatcher<H, M> {
     }
 }
 
-#[async_trait::async_trait]
-pub trait ProcessEvent {
-    async fn process_event(&self, raw_event: Update) -> DispatchResult<()>;
+pub trait ProcessEvent: Send + Sync {
+    async fn process_event(&self, raw_event: Update) -> HandlerResult<()>;
 }
 
-#[async_trait::async_trait]
 impl<H: Handler, M: Middleware> ProcessEvent for Dispatcher<H, M> {
-    async fn process_event(&self, raw_event: Update) -> DispatchResult<()> {
+    async fn process_event(&self, raw_event: Update) -> HandlerResult<()> {
         let ctx = Context::new(raw_event, self.api_ctx.clone());
-
         if !self.middlewares.execute_pre_process(ctx.clone()).await? {
             return Ok(());
         }
@@ -50,7 +48,9 @@ impl<H: Handler, M: Middleware> ProcessEvent for Dispatcher<H, M> {
 }
 
 pub trait PushHandler<NewHandler: Handler, OldHandler: Handler, M: Middleware> {
-    fn push_handler(self, new: NewHandler) -> Dispatcher<Cons<OldHandler, NewHandler>, M>;
+    type Out = Dispatcher<Cons<OldHandler, NewHandler>, M>;
+
+    fn push_handler(self, new: NewHandler) -> Self::Out;
 }
 
 impl<NewHandler, OldHandler, M> PushHandler<NewHandler, OldHandler, M> for Dispatcher<OldHandler, M>
@@ -59,20 +59,18 @@ where
     NewHandler: Handler,
     M: Middleware,
 {
-    fn push_handler(self, new: NewHandler) -> Dispatcher<Cons<OldHandler, NewHandler>, M> {
+    fn push_handler(self, new: NewHandler) -> Self::Out {
         Dispatcher {
             handlers: self.handlers.cons(new),
-            middlewares: self.middlewares,
-            api_ctx: self.api_ctx,
+            ..self
         }
     }
 }
 
 pub trait PushMiddleware<NewMiddleware: Middleware, OldMiddleware: Middleware, H: Handler> {
-    fn push_middleware(
-        self,
-        new: NewMiddleware,
-    ) -> Dispatcher<H, Cons<OldMiddleware, NewMiddleware>>;
+    type Out = Dispatcher<H, Cons<OldMiddleware, NewMiddleware>>;
+
+    fn push_middleware(self, new: NewMiddleware) -> Self::Out;
 }
 
 impl<NewMiddleware, OldMiddleware, H> PushMiddleware<NewMiddleware, OldMiddleware, H>
@@ -82,14 +80,10 @@ where
     NewMiddleware: Middleware,
     H: Handler,
 {
-    fn push_middleware(
-        self,
-        new: NewMiddleware,
-    ) -> Dispatcher<H, Cons<OldMiddleware, NewMiddleware>> {
+    fn push_middleware(self, new: NewMiddleware) -> Self::Out {
         Dispatcher {
-            handlers: self.handlers,
             middlewares: self.middlewares.cons(new),
-            api_ctx: self.api_ctx,
+            ..self
         }
     }
 }

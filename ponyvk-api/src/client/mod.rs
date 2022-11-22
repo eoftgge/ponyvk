@@ -1,5 +1,13 @@
-use crate::context::options::APIOptions;
-use crate::context::APIContext;
+pub mod context;
+pub mod error_dispatcher;
+pub mod options;
+
+pub mod prelude {
+    pub use crate::client::context::APIContext;
+}
+
+use crate::client::context::APIContext;
+use crate::client::options::APIOptions;
 use ponyvk_http::extensions::reqwest::ReqwestHttpClient;
 use ponyvk_http::http::SenderHttpClient;
 
