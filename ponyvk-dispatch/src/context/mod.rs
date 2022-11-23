@@ -8,31 +8,28 @@ pub mod prelude {
 }
 
 use ponyvk_api::client::context::APIContext;
-use ponyvk_updates::Update;
 use std::sync::Arc;
-use std::time::Instant;
+use ponyvk_updates::longpoll::responses::LongPollUpdate;
 
 #[derive(Clone, Debug)]
 pub struct Context {
     // TODO: maybe add generic parameter (like Context<Message>)
-    event: Arc<Update>, // TODO: support for user and bot
+    update: Arc<LongPollUpdate>, // TODO: support for user and bot
     api_ctx: APIContext,
-    pub instant: Instant,
 }
 
 impl Context {
     #[inline]
-    pub fn new(raw_event: Update, api_ctx: APIContext) -> Self {
+    pub fn new(raw_event: LongPollUpdate, api_ctx: APIContext) -> Self {
         Self {
             api_ctx,
-            event: Arc::new(raw_event),
-            instant: Instant::now(),
+            update: Arc::new(raw_event),
         }
     }
 
     #[inline]
-    pub fn event(&self) -> Arc<Update> {
-        Arc::clone(&self.event) // TODO: maybe implement std::ops::deref for event?
+    pub fn update(&self) -> Arc<LongPollUpdate> {
+        Arc::clone(&self.update) // TODO: maybe implement std::ops::deref for event?
     }
 
     #[inline]

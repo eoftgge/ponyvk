@@ -1,5 +1,5 @@
 use crate::context::Context;
-use ponyvk_api::errors::HandlerResult;
+use crate::errors::HandlerResult;
 use std::future::Future;
 
 use super::ops::{AndFilter, NotFilter, OrFilter};

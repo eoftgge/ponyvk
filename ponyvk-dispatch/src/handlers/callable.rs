@@ -1,4 +1,4 @@
-use ponyvk_api::errors::HandlerResult;
+use crate::errors::HandlerResult;
 use std::future::Future;
 
 use crate::context::Context;

@@ -1,11 +1,11 @@
 use ponyvk_dispatch::dispatching::dispatcher::ProcessEvent;
-use ponyvk_updates::Update;
 use std::sync::Arc;
 use tokio::sync::mpsc::{Receiver, Sender};
+use ponyvk_updates::longpoll::responses::LongPollUpdate;
 
 pub struct TokioPolling<D: ProcessEvent + Send + Sync> {
-    pub sender: Sender<Update>,
-    pub receiver: Receiver<Update>,
+    pub sender: Sender<LongPollUpdate>,
+    pub receiver: Receiver<LongPollUpdate>,
     pub dispatcher: Arc<D>,
 }
 

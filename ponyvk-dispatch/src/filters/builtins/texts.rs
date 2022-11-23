@@ -1,7 +1,7 @@
 use crate::context::message::ShortCut;
 use crate::context::Context;
+use crate::errors::HandlerResult;
 use crate::filters::filter::Filter;
-use ponyvk_api::errors::HandlerResult;
 
 pub struct TextsFilter<const N: usize> {
     pub texts: [&'static str; N],

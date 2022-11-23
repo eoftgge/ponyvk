@@ -1,6 +1,6 @@
 use super::filter::Filter;
 use crate::context::Context;
-use ponyvk_api::errors::HandlerResult;
+use crate::errors::HandlerResult;
 
 pub struct OrFilter<First: Filter, Second: Filter>(pub(crate) First, pub(crate) Second);
 

@@ -5,7 +5,7 @@ use thiserror::Error;
 #[derive(Error, Debug)]
 pub enum APIError {
     #[error("{0}")]
-    HTTP(#[from] HttpError),
+    Http(#[from] HttpError),
     #[error("Error during operation with serde_json: {0}")]
     Json(#[from] serde_json::Error),
     #[error("APIError({}) - {}", .0.error_code, .0.error_msg)]
@@ -18,7 +18,7 @@ pub enum APIError {
 
 impl From<HTError> for APIError {
     fn from(err: HTError) -> Self {
-        Self::HTTP(HttpError::HttpTypes(err))
+        Self::Http(HttpError::HttpTypes(err))
     }
 }
 
@@ -29,4 +29,3 @@ impl From<&str> for APIError {
 }
 
 pub type APIResult<T, E = APIError> = Result<T, E>;
-pub type HandlerResult<T> = Result<T, Box<dyn std::error::Error + Send + Sync + 'static>>;

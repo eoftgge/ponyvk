@@ -1,6 +1,6 @@
 use crate::cons::Cons;
 use crate::context::Context;
-use ponyvk_api::errors::HandlerResult;
+use crate::errors::HandlerResult;
 
 pub type MiddlewarePostResult = HandlerResult<()>;
 pub type MiddlewarePreResult = HandlerResult<bool>; // todo: maybe normalniy result pre sdelat..

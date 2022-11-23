@@ -1,7 +1,6 @@
 use crate::errors::{UpdatesError, UpdatesResult};
 use crate::longpoll::options::LongPollOptions;
-use crate::longpoll::responses::LongPollResponse;
-use crate::Update;
+use crate::longpoll::responses::{LongPollResponse, LongPollUpdate};
 use async_recursion::async_recursion;
 use ponyvk_api::client::context::APIContext;
 use ponyvk_http::http::SenderHttpClient;
@@ -33,11 +32,8 @@ impl<H: SenderHttpClient> BotLongPoll<H> {
     pub async fn handle_error(
         &mut self,
         error_response: LongPollResponse,
-    ) -> UpdatesResult<Vec<Update>> {
-        return match error_response
-            .failed
-            .ok_or(UpdatesError::UnknownCode)?
-        {
+    ) -> UpdatesResult<Vec<LongPollUpdate>> {
+        return match error_response.failed.ok_or(UpdatesError::UnknownCode)? {
             1 => {
                 self.options.data_mut().ts = error_response.ts;
                 Ok(self.get_updates().await?)
@@ -50,7 +46,7 @@ impl<H: SenderHttpClient> BotLongPoll<H> {
         };
     }
 
-    pub async fn get_updates(&mut self) -> UpdatesResult<Vec<Update>> {
+    pub async fn get_updates(&mut self) -> UpdatesResult<Vec<LongPollUpdate>> {
         let mut request = Request::post(self.options.url());
         request.set_body(Body::from_form(self.options.data())?);
 

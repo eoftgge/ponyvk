@@ -12,3 +12,4 @@ pub enum DispatchError {
 }
 
 pub type DispatchResult<T, E = DispatchError> = Result<T, E>;
+pub type HandlerResult<T> = Result<T, Box<dyn std::error::Error + Send + Sync + 'static>>;

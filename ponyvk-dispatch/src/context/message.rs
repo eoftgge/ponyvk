@@ -11,8 +11,8 @@ pub trait ShortCut {
 impl ShortCut for Context {
     #[inline]
     fn text(&self) -> Option<&str> {
-        self.event
-            .get("object")?
+        self.update
+            .object
             .get("message")?
             .get("text")?
             .as_str()
@@ -20,12 +20,20 @@ impl ShortCut for Context {
 
     #[inline]
     fn peer_id(&self) -> Option<i64> {
-        self.event()["object"]["message"]["peer_id"].as_i64()
+        self.update()
+            .object
+            .get("message")?
+            .get("peer_id")?
+            .as_i64()
     }
 
     #[inline]
     fn from_id(&self) -> Option<i64> {
-        self.event()["object"]["message"]["from_id"].as_i64()
+        self.update()
+            .object
+            .get("message")?
+            .get("from_id")?
+            .as_i64()
     }
 }
 
