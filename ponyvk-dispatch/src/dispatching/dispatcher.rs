@@ -38,9 +38,7 @@ impl<H: Handler, M: Middleware> ProcessEvent for Dispatcher<H, M> {
         if !self.middlewares.execute_pre_process(ctx.clone()).await? {
             return Ok(());
         }
-        if self.handlers.is_suitable(ctx.clone()).await? {
-            self.handlers.handle(ctx.clone()).await?;
-        }
+        self.handlers.handle(ctx.clone()).await?;
         self.middlewares.execute_post_process(ctx).await?;
 
         Ok(())

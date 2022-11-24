@@ -1,3 +1,4 @@
+use std::ops::ControlFlow;
 use crate::cons::Cons;
 use crate::errors::HandlerResult;
 use crate::{context::Context, filters::filter::Filter};
@@ -5,18 +6,12 @@ use crate::{context::Context, filters::filter::Filter};
 use super::callable::Callable;
 
 pub trait Handler: Send + Sync + 'static {
-    async fn is_suitable(&self, ctx: Context) -> HandlerResult<bool>;
-
-    async fn handle(&self, ctx: Context) -> HandlerResult<()>;
+    async fn handle(&self, ctx: Context) -> HandlerResult<ControlFlow<(), ()>>;
 }
 
 impl Handler for () {
-    async fn is_suitable(&self, _: Context) -> HandlerResult<bool> {
-        Ok(false)
-    }
-
-    async fn handle(&self, _: Context) -> HandlerResult<()> {
-        unreachable!()
+    async fn handle(&self, _: Context) -> HandlerResult<ControlFlow<()>> {
+        Ok(ControlFlow::Continue(()))
     }
 }
 
@@ -32,27 +27,24 @@ impl<C: Callable, F: Filter> Route<C, F> {
 }
 
 impl<C: Callable, F: Filter> Handler for Route<C, F> {
-    async fn is_suitable(&self, ctx: Context) -> HandlerResult<bool> {
-        Ok(self.filter.check(ctx).await?)
-    }
+    async fn handle(&self, ctx: Context) -> HandlerResult<ControlFlow<()>> {
+        if !self.filter.check(ctx.clone()).await? {
+            return Ok(ControlFlow::Continue(()))
+        }
 
-    async fn handle(&self, ctx: Context) -> HandlerResult<()> {
-        self.callable.call(ctx).await
+        self.callable.call(ctx).await?;
+        Ok(ControlFlow::Break(()))
     }
 }
 
 impl<F: Handler, S: Handler> Handler for Cons<F, S> {
-    async fn is_suitable(&self, _: Context) -> HandlerResult<bool> {
-        Ok(true)
-    }
-
-    async fn handle(&self, ctx: Context) -> HandlerResult<()> {
-        if self.0.is_suitable(ctx.clone()).await? {
-            return self.0.handle(ctx).await;
-        } else if self.1.is_suitable(ctx.clone()).await? {
-            return self.1.handle(ctx).await;
+    async fn handle(&self, ctx: Context) -> HandlerResult<ControlFlow<()>> {
+        if let ControlFlow::Break(()) = self.0.handle(ctx.clone()).await? {
+            return Ok(ControlFlow::Break(()));
+        } else if let ControlFlow::Break(()) = self.1.handle(ctx).await? {
+            return Ok(ControlFlow::Break(()));
         }
 
-        Ok(())
+        Ok(ControlFlow::Continue(()))
     }
 }

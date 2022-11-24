@@ -16,6 +16,9 @@ impl<const N: usize> TextsFilter<N> {
 
 impl<const N: usize> Filter for TextsFilter<N> {
     async fn check(&self, ctx: Context) -> HandlerResult<bool> {
-        Ok(self.texts.contains(&ctx.text().unwrap()))
+        let Some(text) = ctx.text() else {
+            return Ok(false);
+        };
+        Ok(self.texts.contains(&text))
     }
 }

@@ -11,7 +11,7 @@ pub trait ShortCut {
 impl ShortCut for Context {
     #[inline]
     fn text(&self) -> Option<&str> {
-        self.update()
+        self.update
             .object
             .get("message")?
             .get("text")?
@@ -38,18 +38,24 @@ impl ShortCut for Context {
 }
 
 pub trait GetArgs {
-    fn args(&self, command: impl Into<String>) -> Option<Vec<String>>;
+    fn args<'a>(&self, command: impl Into<&'a str>) -> Option<Vec<&str>>;
+    fn args_by_index(&self, index: usize) -> Option<Vec<&str>>;
 }
 
 impl GetArgs for Context {
-    fn args(&self, command: impl Into<String>) -> Option<Vec<String>> {
-        let text = self.text()?;
-        let text_without_prefix = text.strip_prefix(&command.into())?;
+    fn args<'a>(&self, command: impl Into<&'a str>) -> Option<Vec<&str>> {
+        let text = self.text()?.strip_prefix(command.into())?;
         Some(
-            text_without_prefix
+            text
                 .split_whitespace()
-                .map(|x| x.to_string())
                 .collect(),
         )
+    }
+
+    fn args_by_index(&self, index: usize) -> Option<Vec<&str>> {
+        let text = self.text()?;
+        let mut args = text.split_whitespace().collect::<Vec<&str>>();
+        args.remove(index);
+        Some(args)
     }
 }
