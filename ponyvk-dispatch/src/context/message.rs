@@ -11,7 +11,7 @@ pub trait ShortCut {
 impl ShortCut for Context {
     #[inline]
     fn text(&self) -> Option<&str> {
-        self.update
+        self.update()
             .object
             .get("message")?
             .get("text")?
