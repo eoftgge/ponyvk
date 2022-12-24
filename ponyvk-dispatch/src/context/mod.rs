@@ -14,6 +14,7 @@ use ponyvk_updates::longpoll::responses::LongPollUpdate;
 #[derive(Clone, Debug)]
 pub struct Context {
     // TODO: maybe add generic parameter (like Context<Message>)
+    // TODO: maybe add DI for Context (like context.get_data::<API>())
     update: Arc<LongPollUpdate>, // TODO: support for user and bot
     api_ctx: APIContext,
 }

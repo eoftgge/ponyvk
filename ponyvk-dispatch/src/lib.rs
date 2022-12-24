@@ -11,6 +11,7 @@ pub mod errors;
 pub mod filters;
 pub mod handlers;
 pub mod middlewares;
+mod routers;
 
 pub mod prelude {
     // TODO

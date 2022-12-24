@@ -38,13 +38,13 @@ impl ShortCut for Context {
 }
 
 pub trait GetArgs {
-    fn args<'a>(&self, command: impl Into<&'a str>) -> Option<Vec<&str>>;
-    fn args_by_index(&self, index: usize) -> Option<Vec<&str>>;
+    fn args_without_prefix<'a>(&self, prefix: impl Into<&'a str>) -> Option<Vec<&str>>;
+    fn args_without_index(&self, index: usize) -> Option<Vec<&str>>;
 }
 
 impl GetArgs for Context {
-    fn args<'a>(&self, command: impl Into<&'a str>) -> Option<Vec<&str>> {
-        let text = self.text()?.strip_prefix(command.into())?;
+    fn args_without_prefix<'a>(&self, prefix: impl Into<&'a str>) -> Option<Vec<&str>> {
+        let text = self.text()?.strip_prefix(prefix.into())?;
         Some(
             text
                 .split_whitespace()
@@ -52,7 +52,7 @@ impl GetArgs for Context {
         )
     }
 
-    fn args_by_index(&self, index: usize) -> Option<Vec<&str>> {
+    fn args_without_index(&self, index: usize) -> Option<Vec<&str>> {
         let text = self.text()?;
         let mut args = text.split_whitespace().collect::<Vec<&str>>();
         args.remove(index);

@@ -28,13 +28,14 @@ impl<H: Handler, M: Middleware> Dispatcher<H, M> {
     }
 }
 
-pub trait ProcessEvent: Send + Sync {
+pub trait ProcessEvent: Send + Sync + 'static {
     async fn process_event(&self, update: LongPollUpdate) -> HandlerResult<()>;
 }
 
 impl<H: Handler, M: Middleware> ProcessEvent for Dispatcher<H, M> {
     async fn process_event(&self, update: LongPollUpdate) -> HandlerResult<()> {
         let ctx = Context::new(update, self.api_ctx.clone());
+
         if !self.middlewares.execute_pre_process(ctx.clone()).await? {
             return Ok(());
         }

@@ -2,8 +2,10 @@
 #![feature(iterator_try_collect)]
 #![allow(incomplete_features)]
 
-use std::sync::Arc;
+use std::error::Error;
+use std::fmt::{Debug, Display, Formatter};
 use rand::seq::SliceRandom;
+use ponyvk::addons::runners::tokio::TokioPolling;
 
 use ponyvk::dispatch::errors::HandlerResult;
 use ponyvk::dispatch::filters::builtins::startswith::StartsWithFilter;
@@ -30,22 +32,39 @@ impl Callable for AnswerCallable {
 
 pub struct SelectCallable;
 
+pub struct NoneError;
+
+impl Display for NoneError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        write!(f, "attribute is Option::None!")
+    }
+}
+
+impl Debug for NoneError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self)
+    }
+}
+
+impl Error for NoneError {}
+
 impl Callable for SelectCallable {
     async fn call(&self, ctx: Context) -> HandlerResult<()> {
-        let args = ctx.args_by_index(0)
-            .unwrap()
+        let args = ctx.args_without_index(0)
+            .ok_or(NoneError)?
             .split(|s| s == &"или" || s == &"or")
             .map(|x| x.join(" "))
+            .filter(|x| !x.is_empty())
             .collect::<Vec<String>>();
 
         if args.len() == 1 {
-            ctx.answer("Недостаточно аргументов").await?;
+            ctx.answer("Недостаточно аргументов..").await?;
             return Ok(())
         }
 
         match args.choose(&mut rand::rngs::OsRng::default()) {
             Some(x) => ctx.answer(&format!("Я выбираю: {}", x)).await?,
-            None => ctx.answer("Недостаточно аргументов").await?,
+            None => ctx.answer("Недостаточно аргументов..").await?,
         };
 
         Ok(())
@@ -57,7 +76,7 @@ async fn main() {
     let group_id = 196120598; // cool
     let api = API::from(env!("BOT_TOKEN"));
     let api_ctx = api.create_context();
-    let mut lp = BotLongPoll::new(api_ctx.clone(), group_id, ReqwestHttpClient::new()).await.unwrap();
+    let lp = BotLongPoll::new(api_ctx.clone(), group_id, ReqwestHttpClient::new()).await.unwrap();
     let dp = Dispatcher::new(
         api_ctx,
         Route::new(AnswerCallable("pong!"), PING_FILTER),
@@ -67,24 +86,6 @@ async fn main() {
         .push_handler(Route::new(SelectCallable, SELECT_FILTER))
         .into_arc();
 
-    let (sender, mut receiver) = tokio::sync::mpsc::channel(32);
-    let sender = async move {
-        loop {
-            let raw_updates = lp.get_updates().await.unwrap();
-            for raw_update in raw_updates {
-                let _ = sender.send(raw_update).await;
-            }
-        }
-    };
-
-    tokio::spawn(sender);
-
-    while let Some(raw_update) = receiver.recv().await {
-        let dp = Arc::clone(&dp);
-        tokio::spawn(async move {
-            if let Err(err) = dp.process_event(raw_update).await {
-                eprintln!("err: {}", err);
-            }
-        });
-    }
+    let polling = TokioPolling::new(dp, 32);
+    polling.run(lp).await;
 }

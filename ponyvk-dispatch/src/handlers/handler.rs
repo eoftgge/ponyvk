@@ -6,7 +6,7 @@ use crate::{context::Context, filters::filter::Filter};
 use super::callable::Callable;
 
 pub trait Handler: Send + Sync + 'static {
-    async fn handle(&self, ctx: Context) -> HandlerResult<ControlFlow<(), ()>>;
+    async fn handle(&self, ctx: Context) -> HandlerResult<ControlFlow<()>>;
 }
 
 impl Handler for () {
