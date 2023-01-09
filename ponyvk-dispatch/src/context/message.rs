@@ -11,11 +11,7 @@ pub trait ShortCut {
 impl ShortCut for Context {
     #[inline]
     fn text(&self) -> Option<&str> {
-        self.update
-            .object
-            .get("message")?
-            .get("text")?
-            .as_str()
+        self.update.object.get("message")?.get("text")?.as_str()
     }
 
     #[inline]
@@ -45,11 +41,7 @@ pub trait GetArgs {
 impl GetArgs for Context {
     fn args_without_prefix<'a>(&self, prefix: impl Into<&'a str>) -> Option<Vec<&str>> {
         let text = self.text()?.strip_prefix(prefix.into())?;
-        Some(
-            text
-                .split_whitespace()
-                .collect(),
-        )
+        Some(text.split_whitespace().collect())
     }
 
     fn args_without_index(&self, index: usize) -> Option<Vec<&str>> {

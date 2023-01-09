@@ -1,7 +1,7 @@
-use std::ops::ControlFlow;
 use crate::cons::Cons;
 use crate::errors::HandlerResult;
 use crate::{context::Context, filters::filter::Filter};
+use std::ops::ControlFlow;
 
 use super::callable::Callable;
 
@@ -29,7 +29,7 @@ impl<C: Callable, F: Filter> Route<C, F> {
 impl<C: Callable, F: Filter> Handler for Route<C, F> {
     async fn handle(&self, ctx: Context) -> HandlerResult<ControlFlow<()>> {
         if !self.filter.check(ctx.clone()).await? {
-            return Ok(ControlFlow::Continue(()))
+            return Ok(ControlFlow::Continue(()));
         }
 
         self.callable.call(ctx).await?;

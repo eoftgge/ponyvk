@@ -33,6 +33,12 @@ impl<OldFilter: Filter> UnitFilter<OldFilter> for OldFilter {
     }
 }
 
+impl Filter for () {
+    async fn check(&self, _: Context) -> HandlerResult<bool> {
+        Ok(true)
+    }
+}
+
 impl<F, Fut> Filter for F
 where
     F: Fn(Context) -> Fut + Send + Sync + 'static,

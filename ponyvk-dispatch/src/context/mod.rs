@@ -8,8 +8,8 @@ pub mod prelude {
 }
 
 use ponyvk_api::client::context::APIContext;
-use std::sync::Arc;
 use ponyvk_updates::longpoll::responses::LongPollUpdate;
+use std::sync::Arc;
 
 #[derive(Clone, Debug)]
 pub struct Context {

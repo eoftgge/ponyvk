@@ -1,10 +1,10 @@
-use crate::context::Context;
 use crate::context::message::ShortCut;
+use crate::context::Context;
 use crate::errors::HandlerResult;
 use crate::filters::filter::Filter;
 
 pub struct StartsWithFilter<const N: usize> {
-    texts: [&'static str; N]
+    texts: [&'static str; N],
 }
 
 impl<const N: usize> StartsWithFilter<N> {
@@ -20,7 +20,7 @@ impl<const N: usize> Filter for StartsWithFilter<N> {
         };
         for c_text in self.texts {
             if text.starts_with(c_text) {
-                return Ok(true)
+                return Ok(true);
             }
         }
         Ok(false)
