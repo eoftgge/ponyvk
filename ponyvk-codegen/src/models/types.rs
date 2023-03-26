@@ -1,13 +1,28 @@
+use std::collections::HashMap;
 use serde::Deserialize;
+use crate::models::property::Property;
 
-#[derive(Deserialize, Debug, Eq, PartialEq, Clone)]
-#[serde(rename_all = "lowercase")]
-pub enum VKType {
-    Integer,
-    Object,
-    Enum,
-    Array,
-    String,
-    Boolean,
-    Number,
+#[derive(Deserialize, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct Items {
+    #[serde(rename = "$ref")]
+    pub reference: Option<String>,
+    pub r#type: Option<String>,
+    pub r#enum: Option<Vec<String>>,
+    pub entity: Option<String>,
+    pub format: Option<String>
+}
+
+#[derive(Deserialize, Debug)]
+#[serde(untagged)]
+pub enum StringInt {
+    String(String),
+    Integer(i16),
+}
+
+#[derive(Deserialize, Debug)]
+pub struct Of {
+    #[serde(rename = "$ref")]
+    pub reference: Option<String>,
+    pub properties: Option<HashMap<String, Property>>,
 }

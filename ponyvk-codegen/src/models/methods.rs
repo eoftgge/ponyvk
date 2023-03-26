@@ -1,64 +1,29 @@
-use serde::{Deserialize, Serialize};
-use std::fmt::Formatter;
+use serde::Deserialize;
+use crate::models::property::Property;
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct Schema {
-    version: String,
-    title: String,
-    description: String,
-    methods: Vec<Method>,
+#[derive(Deserialize, Debug)]
+pub struct SchemaMethods {
+    pub version: String,
+    pub title: String,
+    pub description: String,
+    pub methods: Vec<Method>
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Deserialize, Debug)]
 pub struct Method {
-    name: String,
-    parameters: Vec<Parameter>,
+    pub name: String,
+    pub responses: Responses,
+    pub description: Option<String>,
+    pub parameters: Option<Vec<Property>>,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct Parameter {
-    name: String,
-    #[serde(rename = "type")]
-    rtype: Type,
-    description: String,
-    format: Option<String>,
-    items: Option<Items>,
-    #[serde(default)]
-    required: bool,
+#[derive(Deserialize, Debug)]
+pub struct Responses {
+    pub response: Response
 }
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct Items {
-    #[serde(rename = "type")]
-    rtype: Type,
-    #[serde(rename = "enum")]
-    renum: Vec<String>,
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Type {
-    String,
-    #[serde(rename = "boolean")]
-    Bool,
-    Int8,
-    Int16,
-    Int32,
-    #[serde(rename = "integer")]
-    Int64,
-}
-
-impl std::fmt::Display for Type {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        let ttype = match self {
-            Self::String => "String",
-            Self::Bool => "bool",
-            Self::Int8 => "i8",
-            Self::Int16 => "i16",
-            Self::Int32 => "i32",
-            Self::Int64 => "i64",
-        };
-
-        f.write_str(ttype)
-    }
+#[derive(Deserialize, Debug)]
+pub struct Response {
+    #[serde(rename = "$ref")]
+    pub reference: String,
 }

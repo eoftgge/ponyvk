@@ -11,7 +11,7 @@ impl Answer for Context {
     async fn answer(&self, text: &str) -> DispatchResult<i64> {
         let api_ctx = self.api_ctx();
         let params = MessagesSendParams {
-            message: Some(text.into()),
+            message: Some(text),
             peer_id: self.peer_id(),
             random_id: 0, // maybe implement GetRandomID for client?
         };

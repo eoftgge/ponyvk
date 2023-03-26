@@ -1,3 +1,4 @@
+use std::time::Duration;
 use ponyvk::dispatch::context::api::Answer;
 use ponyvk::dispatch::errors::HandlerResult;
 use ponyvk::dispatch::filters::builtins::startswith::StartsWithFilter;
@@ -10,6 +11,8 @@ pub struct AnswerCallable(&'static str);
 
 impl Callable for AnswerCallable {
     async fn call(&self, ctx: Context) -> HandlerResult<()> {
+        ctx.answer("отсчет от 3").await?;
+        tokio::time::sleep(Duration::from_secs(3)).await;
         ctx.answer(self.0).await?;
         Ok(())
     }

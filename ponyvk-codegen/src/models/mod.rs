@@ -1,4 +1,6 @@
-mod methods;
+pub mod methods;
+pub mod responses;
 pub mod objects;
-mod responses;
 pub mod types;
+pub mod definition;
+pub mod property;

@@ -5,6 +5,8 @@ edition = "2021"
 
 [dependencies]
 anyhow = "1.0.62"
+async-trait = "0.1.64"
+futures = { version = "0.3.26", features = ["thread-pool"] }
 ponyvk-api = { version = "0.1.0", path = "../ponyvk-api" }
 ponyvk-http = { version = "0.1.0", path = "../ponyvk-http" }
 ponyvk-types = { version = "0.1.0", path = "../ponyvk-types" }

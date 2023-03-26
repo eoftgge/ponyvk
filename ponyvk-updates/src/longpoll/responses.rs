@@ -1,5 +1,7 @@
 use serde::Deserialize;
 
+pub type LongPollObject = serde_json::Value;
+
 #[derive(Deserialize, Debug)]
 pub struct LongPollUpdate {
     #[serde(rename = "event_id")]
@@ -8,7 +10,7 @@ pub struct LongPollUpdate {
     pub update_type: LongPollType,
     pub group_id: u64,
     pub secret: Option<String>,
-    pub object: serde_json::Value,
+    pub object: LongPollObject,
 }
 
 #[derive(Deserialize, Debug)]

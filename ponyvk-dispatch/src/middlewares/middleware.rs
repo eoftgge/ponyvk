@@ -20,8 +20,8 @@ impl Middleware for () {}
 impl<F: Middleware, S: Middleware> Middleware for Cons<F, S> {
     async fn execute_pre_process(&self, ctx: Context) -> MiddlewarePreResult {
         if !self.0.execute_pre_process(ctx.clone()).await? {
-            return Ok(false);
-        }
+                return Ok(false);
+            }
 
         self.1.execute_pre_process(ctx).await
     }
