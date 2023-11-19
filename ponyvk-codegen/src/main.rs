@@ -1,11 +1,10 @@
-use std::fs::File;
 use crate::generators::objects::GeneratorObjects;
 
-mod models;
 mod generators;
+mod models;
 
 fn main() -> anyhow::Result<()> {
     let objects = GeneratorObjects::new("vkschema/account");
-    println!("{:?}", objects.inner());
+    objects.dbg();
     Ok(())
 }

@@ -1,10 +1,10 @@
-use crate::errors::UpdatesResult;
-use std::future::Future;
-use std::pin::Pin;
+use std::error::Error;
 
-pub(crate) type ResultPollNext = UpdatesResult<Vec<serde_json::Value>>;
-pub type FuturePollNext = Pin<Box<dyn Future<Output = ResultPollNext> + Send + Sync + 'static>>;
+pub(crate) type Event = serde_json::Value;
 
-pub trait Stream {
-    fn poll_next(&mut self) -> FuturePollNext;
+pub trait AsEventStream {
+    type Stream: futures::Stream<Item = Result<Event, Self::StreamErr>> + Send;
+    type StreamErr: Error;
+
+    fn as_stream(&mut self) -> Self::Stream;
 }

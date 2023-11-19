@@ -9,10 +9,9 @@ pub mod prelude {
 use crate::client::context::APIContext;
 use crate::client::options::APIOptions;
 use ponyvk_http::extensions::reqwest::ReqwestHttpClient;
-use ponyvk_http::http::SenderHttpClient;
+use ponyvk_http::http::SenderRequest;
 
 use crate::tokens::into::IntoToken;
-use crate::tokens::token::BaseGetToken;
 
 pub struct API {
     default_options: APIOptions,
@@ -25,9 +24,9 @@ impl<T: IntoToken> From<T> for API {
 }
 
 impl API {
-    pub fn new(token: impl BaseGetToken, sender: impl SenderHttpClient) -> Self {
+    pub fn new(token: impl IntoToken, sender: impl SenderRequest) -> Self {
         Self {
-            default_options: APIOptions::new(token, sender),
+            default_options: APIOptions::new(token.into_token(), sender),
         }
     }
 

@@ -1,16 +1,15 @@
+use std::future::Future;
 use crate::cons::{Cons, HCons};
 use crate::context::Context;
 use crate::errors::HandlerResult;
 use crate::handlers::handler::Handler;
 use crate::middlewares::middleware::Middleware;
 use ponyvk_api::client::context::APIContext;
-use ponyvk_http::http::SenderHttpClient;
-use ponyvk_updates::longpoll::responses::LongPollUpdate;
-use ponyvk_updates::prelude::BotLongPoll;
+use ponyvk_updates::poll::responses::LongPollUpdate;
 use std::sync::Arc;
 
 pub trait ProcessEvent: Send + Sync + 'static {
-    async fn process_event(&self, update: LongPollUpdate) -> HandlerResult<()>;
+    fn process_event(&self, update: LongPollUpdate) -> impl Future<Output = HandlerResult<()>> + Send;
 }
 
 pub trait PushHandler<NewH: Handler, OldH: Handler, M: Middleware> {
@@ -56,13 +55,6 @@ impl<H: Handler, M: Middleware> Dispatcher<H, M> {
     pub fn into_arc(self) -> Arc<Self> {
         Arc::new(self)
     }
-
-    pub async fn run_polling<T: SenderHttpClient>(
-        self: Arc<Self>,
-        mut _lp: BotLongPoll<T>,
-    ) -> HandlerResult<()> {
-        Ok(())
-    }
 }
 
 impl From<APIContext> for Dispatcher<(), ()> {
@@ -76,10 +68,10 @@ impl From<APIContext> for Dispatcher<(), ()> {
 }
 
 impl<NewH, OldH, M> PushHandler<NewH, OldH, M> for Dispatcher<OldH, M>
-    where
-        OldH: Handler,
-        NewH: Handler,
-        M: Middleware,
+where
+    OldH: Handler,
+    NewH: Handler,
+    M: Middleware,
 {
     fn push_handler(self, new: NewH) -> Self::Out {
         Dispatcher {
@@ -89,12 +81,11 @@ impl<NewH, OldH, M> PushHandler<NewH, OldH, M> for Dispatcher<OldH, M>
     }
 }
 
-impl<NewM, OldM, H> PushMiddleware<NewM, OldM, H>
-for Dispatcher<H, OldM>
-    where
-        OldM: Middleware,
-        NewM: Middleware,
-        H: Handler,
+impl<NewM, OldM, H> PushMiddleware<NewM, OldM, H> for Dispatcher<H, OldM>
+where
+    OldM: Middleware,
+    NewM: Middleware,
+    H: Handler,
 {
     fn push_middleware(self, new: NewM) -> Self::Out {
         Dispatcher {

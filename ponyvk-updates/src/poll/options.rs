@@ -1,4 +1,4 @@
-use crate::longpoll::request::RequestData;
+use crate::poll::request::RequestData;
 
 pub struct LongPollOptions {
     url: String,

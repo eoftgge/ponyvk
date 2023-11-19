@@ -49,7 +49,7 @@ impl APIContext {
             .create_request(access_token, method_name, method_params)?;
         let response = self
             .options
-            .http_client()
+            .sender_request()
             .send(request)
             .await?
             .body_json::<APIResponse<Response>>()

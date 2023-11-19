@@ -1,12 +1,12 @@
-use serde::Deserialize;
 use crate::models::property::Property;
+use serde::Deserialize;
 
 #[derive(Deserialize, Debug)]
 pub struct SchemaMethods {
     pub version: String,
     pub title: String,
     pub description: String,
-    pub methods: Vec<Method>
+    pub methods: Vec<Method>,
 }
 
 #[derive(Deserialize, Debug)]
@@ -19,7 +19,7 @@ pub struct Method {
 
 #[derive(Deserialize, Debug)]
 pub struct Responses {
-    pub response: Response
+    pub response: Response,
 }
 
 #[derive(Deserialize, Debug)]

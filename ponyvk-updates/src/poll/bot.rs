@@ -1,25 +1,25 @@
 use crate::errors::{UpdatesError, UpdatesResult};
-use crate::longpoll::options::LongPollOptions;
-use crate::longpoll::responses::{LongPollResponse, LongPollUpdate};
+use crate::poll::options::LongPollOptions;
+use crate::poll::responses::{LongPollResponse, LongPollUpdate};
 use async_recursion::async_recursion;
 use ponyvk_api::client::context::APIContext;
-use ponyvk_http::http::SenderHttpClient;
+use ponyvk_http::http::SenderRequest;
 use ponyvk_http::prelude::http_types::{Body, Request};
-use ponyvk_types::params::groups::GroupsGetLongPollServerParams;
-use ponyvk_types::responses::groups::GroupsGetLongPollServerResponse;
+use ponyvk_types::params::groups::GetLongPollServerParams;
+use ponyvk_types::responses::groups::GetLongPollServerResponse;
 
-pub struct BotLongPoll<H: SenderHttpClient> {
+pub struct BotPolling<S: SenderRequest> {
     api_ctx: APIContext,
     options: LongPollOptions,
     group_id: u64,
-    http_client: H,
+    sender_request: S,
 }
 
-impl<H: SenderHttpClient> BotLongPoll<H> {
-    pub async fn new(api_ctx: APIContext, group_id: u64, http_client: H) -> UpdatesResult<Self> {
+impl<S: SenderRequest> BotPolling<S> {
+    pub async fn new(api_ctx: APIContext, group_id: u64, sender_request: S) -> UpdatesResult<Self> {
         let mut lp = Self {
             group_id,
-            http_client,
+            sender_request,
             api_ctx,
             options: LongPollOptions::new(),
         };
@@ -51,7 +51,7 @@ impl<H: SenderHttpClient> BotLongPoll<H> {
         request.set_body(Body::from_form(self.options.data())?);
 
         let response = self
-            .http_client
+            .sender_request
             .send(request)
             .await?
             .body_json::<LongPollResponse>()
@@ -69,9 +69,9 @@ impl<H: SenderHttpClient> BotLongPoll<H> {
     async fn update_data(&mut self) -> UpdatesResult<()> {
         let response = self
             .api_ctx
-            .api_request::<GroupsGetLongPollServerResponse>(
+            .api_request::<GetLongPollServerResponse>(
                 "groups.getLongPollServer",
-                GroupsGetLongPollServerParams {
+                GetLongPollServerParams {
                     group_id: self.group_id,
                 },
             )

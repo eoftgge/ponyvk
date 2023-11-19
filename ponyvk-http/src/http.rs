@@ -1,5 +1,8 @@
-use crate::errors::HttpResult;
-use http_types::{Request, Response};
+use crate::errors::{HttpError, HttpResult};
+
+pub type Error = HttpError;
+pub type Request = http_types::Request;
+pub type Response = http_types::Response;
 
 /// ## Customizable HTTP client
 /// Examples:
@@ -9,13 +12,13 @@ use http_types::{Request, Response};
 /// }
 ///
 /// #[async_trait]
-/// impl SenderHttpClient for ExampleHTTPClient {
+/// impl SenderRequest for ExampleHTTPClient {
 ///     async fn send(&self, request: Request) -> HTTPResult<Response> {
 ///         // ~* send a request to server *~
 ///     }
 /// }
 /// ```
 #[async_trait::async_trait]
-pub trait SenderHttpClient: Send + Sync + 'static {
+pub trait SenderRequest: Send + Sync + 'static {
     async fn send(&self, request: Request) -> HttpResult<Response>;
 }

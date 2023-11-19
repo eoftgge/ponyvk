@@ -1,5 +1,5 @@
-use serde::Deserialize;
 use crate::models::types::{Items, Of, StringInt};
+use serde::Deserialize;
 
 #[derive(Deserialize, Debug)]
 #[serde(rename_all = "camelCase")]

@@ -1,6 +1,6 @@
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
 use ponyvk_dispatch::context::Context;
-use ponyvk_updates::longpoll::responses::{LongPollObject, LongPollType, LongPollUpdate};
+use ponyvk_updates::poll::responses::{LongPollObject, LongPollType, LongPollUpdate};
 
 fn check_context(ctx: &Context) {
     let _ = ctx.clone();

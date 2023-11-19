@@ -2,7 +2,7 @@ use crate::client::error_dispatcher::ErrorDispatcher;
 use crate::errors::APIResult;
 use crate::tokens::token::BaseGetToken;
 use crate::types::params::RequestParams;
-use ponyvk_http::http::SenderHttpClient;
+use ponyvk_http::http::SenderRequest;
 use ponyvk_http::prelude::http_types::{Body, Request};
 use serde::Serialize;
 use std::fmt::{Debug, Formatter};
@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 #[derive(Clone)]
 pub struct APIOptions {
-    http_client: Arc<dyn SenderHttpClient>,
+    sender_request: Arc<dyn SenderRequest>,
     getter_token: Arc<dyn BaseGetToken>,
     version: String,
     language: String,
@@ -27,9 +27,9 @@ impl Debug for APIOptions {
 }
 
 impl APIOptions {
-    pub fn new(getter_token: impl BaseGetToken, sender: impl SenderHttpClient) -> Self {
+    pub fn new(getter_token: impl BaseGetToken, sender: impl SenderRequest) -> Self {
         Self {
-            http_client: Arc::new(sender),
+            sender_request: Arc::new(sender),
             getter_token: Arc::new(getter_token),
             version: crate::API_VERSION.into(),
             language: crate::API_LANG.into(),
@@ -38,13 +38,13 @@ impl APIOptions {
     }
 
     #[inline]
-    pub fn http_client(&self) -> &dyn SenderHttpClient {
-        &*self.http_client
+    pub fn sender_request(&self) -> &dyn SenderRequest {
+        &*self.sender_request
     }
 
     #[inline]
-    pub fn http_client_mut(&mut self) -> &mut Arc<dyn SenderHttpClient> {
-        &mut self.http_client
+    pub fn sender_request_mut(&mut self) -> &mut Arc<dyn SenderRequest> {
+        &mut self.sender_request
     }
 
     #[inline]

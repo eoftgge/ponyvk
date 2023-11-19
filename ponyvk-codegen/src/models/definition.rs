@@ -1,7 +1,7 @@
-use serde::Deserialize;
-use std::collections::HashMap;
 use crate::models::property::Property;
 use crate::models::types::{Of, StringInt};
+use serde::Deserialize;
+use std::collections::HashMap;
 
 #[derive(Deserialize, Debug)]
 #[serde(rename_all = "camelCase")]
