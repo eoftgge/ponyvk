@@ -1,16 +1,17 @@
+use std::future::Future;
 use super::message::ShortCut;
 use crate::context::Context;
 use crate::errors::DispatchResult;
-use ponyvk_types::params::messages::MessagesSendParams;
+use ponyvk_types::params::messages::SendParams;
 
 pub trait Answer {
-    async fn answer(&self, text: &str) -> DispatchResult<i64>;
+    fn answer(&self, text: &str) -> impl Future<Output = DispatchResult<i64>> + Send;
 }
 
 impl Answer for Context {
     async fn answer(&self, text: &str) -> DispatchResult<i64> {
         let api_ctx = self.api_ctx();
-        let params = MessagesSendParams {
+        let params = SendParams {
             message: Some(text),
             peer_id: self.peer_id(),
             random_id: 0, // maybe implement GetRandomID for client?

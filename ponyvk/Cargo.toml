@@ -5,7 +5,7 @@ edition = "2021"
 authors = ["https://vk.com/id260116872"]
 description = "Fast, async, comfortable framework for create VK bots, interact with VK API, etc."
 license = "MIT"
-keywords = ["vk", "vkontakte", "async", "framework", "bot", "vkapi", "api", "bots"]
+keywords = ["vk", "vkontakte", "framework", "bot", "vkapi"]
 
 [dependencies]
 ponyvk-addons = { version = "0.1.0", path = "../ponyvk-addons" }
@@ -14,10 +14,10 @@ ponyvk-dispatch = { version = "0.1.0", path = "../ponyvk-dispatch" }
 ponyvk-http = { version = "0.1.0", path = "../ponyvk-http" }
 ponyvk-updates = { version = "0.1.0", path = "../ponyvk-updates" }
 ponyvk-utils = { version = "0.1.0", path = "../ponyvk-utils" }
-thiserror = "1.0.32"
+thiserror = "1.0.50"
 
 [dev-dependencies]
-criterion = "0.4.0"
+criterion = "0.5.1"
 
 [[bench]]
 name = "context"

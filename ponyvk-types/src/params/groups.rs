@@ -1,6 +1,6 @@
 use serde::Serialize;
 
 #[derive(Serialize)]
-pub struct GroupsGetLongPollServerParams {
+pub struct GetLongPollServerParams {
     pub group_id: u64,
 }

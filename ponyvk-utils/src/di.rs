@@ -48,6 +48,9 @@ impl DependencyMap {
         self.map.remove(&TypeId::of::<T>());
     }
 
+    /// # Panics
+    /// Will panic if type isn't available
+    #[must_use]
     pub fn get<T: Any + Send + Sync>(&self) -> Arc<T> {
         self.map
             .get(&TypeId::of::<T>())
@@ -61,7 +64,7 @@ impl DependencyMap {
             .inner
             .clone()
             .downcast::<T>()
-            .unwrap()
+            .expect("meh...")
     }
 
     fn available_types(&self) -> String {

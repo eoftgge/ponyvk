@@ -5,7 +5,7 @@ use std::future::Future;
 use super::ops::{AndFilter, NotFilter, OrFilter};
 
 pub trait Filter: Send + Sync + 'static {
-    async fn check(&self, ctx: Context) -> HandlerResult<bool>;
+    fn check(&self, ctx: Context) -> impl Future<Output = HandlerResult<bool>> + Send;
 }
 
 pub trait OpsFilter<OldFilter: Filter, NewFilter: Filter> {

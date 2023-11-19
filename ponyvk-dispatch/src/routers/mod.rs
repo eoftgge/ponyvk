@@ -49,7 +49,7 @@ impl<H: Handler, F: Filter> Handler for Router<H, F> {
 }
 
 pub trait PushHandler<H: Handler, NewH: Handler, F: Filter> {
-    type Out = Router<Cons<H, NewH>, F>;
+    type Out;
 
     fn push_handler(self, handler: NewH) -> Self::Out;
 }
@@ -60,16 +60,18 @@ where
     NewH: Handler,
     F: Filter,
 {
+    type Out = Router<Cons<H, NewH>, F>;
+
     fn push_handler(self, handler: NewH) -> Self::Out {
         Router {
             handler: self.handler.cons(handler),
-            ..self
+            default_filter: self.default_filter,
         }
     }
 }
 
 pub trait PushCallable<C: Callable, F: Filter, DefaultF: Filter> {
-    type Out = Router<Route<C, F>, DefaultF>;
+    type Out;
 
     fn push_callable(self, callable: C, filter: F) -> Self::Out;
 }
@@ -81,10 +83,12 @@ where
     F: Filter,
     DefaultF: Filter,
 {
+    type Out = Router<Route<C, F>, DefaultF>;
+
     fn push_callable(self, callable: C, filter: F) -> Self::Out {
         Router {
             handler: Route::new(callable, filter),
-            ..self
+            default_filter: self.default_filter
         }
     }
 }

@@ -12,3 +12,4 @@ members = [
     "ponyvk-utils",
     "ponyvk/examples/*"
 ]
+resolver = "2"

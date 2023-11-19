@@ -4,12 +4,12 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-anyhow = "1.0.62"
-async-trait = "0.1.64"
+anyhow = "1.0.75"
+async-trait = "0.1.74"
 futures = { version = "0.3.26", features = ["thread-pool"] }
 ponyvk-api = { version = "0.1.0", path = "../ponyvk-api" }
 ponyvk-http = { version = "0.1.0", path = "../ponyvk-http" }
 ponyvk-types = { version = "0.1.0", path = "../ponyvk-types" }
 ponyvk-updates = { version = "0.1.0", path = "../ponyvk-updates" }
 ponyvk-utils = { version = "0.1.0", path = "../ponyvk-utils" }
-thiserror = "1.0.32"
+thiserror = "1.0.50"

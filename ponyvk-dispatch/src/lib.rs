@@ -1,8 +1,3 @@
-#![feature(return_position_impl_trait_in_trait)]
-#![feature(async_fn_in_trait)]
-#![feature(type_changing_struct_update)]
-#![feature(associated_type_defaults)]
-#![feature(type_alias_impl_trait)]
 #![allow(incomplete_features)]
 
 pub mod cons;

@@ -13,13 +13,13 @@ pub trait ProcessEvent: Send + Sync + 'static {
 }
 
 pub trait PushHandler<NewH: Handler, OldH: Handler, M: Middleware> {
-    type Out = Dispatcher<Cons<OldH, NewH>, M>;
+    type Out;
 
     fn push_handler(self, new: NewH) -> Self::Out;
 }
 
 pub trait PushMiddleware<NewM: Middleware, OldM: Middleware, H: Handler> {
-    type Out = Dispatcher<H, Cons<OldM, NewM>>;
+    type Out;
 
     fn push_middleware(self, new: NewM) -> Self::Out;
 }
@@ -73,10 +73,13 @@ where
     NewH: Handler,
     M: Middleware,
 {
+    type Out = Dispatcher<Cons<OldH, NewH>, M>;
+
     fn push_handler(self, new: NewH) -> Self::Out {
         Dispatcher {
             handlers: self.handlers.cons(new),
-            ..self
+            middlewares: self.middlewares,
+            api_ctx: self.api_ctx,
         }
     }
 }
@@ -87,10 +90,13 @@ where
     NewM: Middleware,
     H: Handler,
 {
+    type Out = Dispatcher<H, Cons<OldM, NewM>>;
+
     fn push_middleware(self, new: NewM) -> Self::Out {
         Dispatcher {
             middlewares: self.middlewares.cons(new),
-            ..self
+            handlers: self.handlers,
+            api_ctx: self.api_ctx
         }
     }
 }

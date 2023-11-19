@@ -4,7 +4,7 @@ use std::future::Future;
 use crate::context::Context;
 
 pub trait Callable: Send + Sync + 'static {
-    async fn call(&self, ctx: Context) -> HandlerResult<()>;
+    fn call(&self, ctx: Context) -> impl Future<Output = HandlerResult<()>> + Send;
 }
 
 impl<Func, Fut> Callable for Func

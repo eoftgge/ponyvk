@@ -3,7 +3,7 @@ use std::future::Future;
 use std::sync::Arc;
 
 pub trait ErrorHandler: Send + Sync + 'static {
-    async fn handle(self: Arc<Self>, error: DispatchError);
+    fn handle(self: Arc<Self>, error: DispatchError) -> impl Future<Output = ()> + Send;
 }
 
 impl<F, Fut> ErrorHandler for F
@@ -16,22 +16,22 @@ where
     }
 }
 
-pub trait OnError {
-    async fn on_error<'a, EHandler>(self, error_handler: Arc<EHandler>)
+pub trait OnError where Self: 'static {
+    fn on_error<'a, EHandler>(self, error_handler: Arc<EHandler>) -> impl Future<Output = ()> + Send
     where
         Self: 'a,
         EHandler: ErrorHandler + Send + Sync,
         Arc<EHandler>: 'a;
 
-    async fn log_on_error(self)
+    fn log_on_error(self) -> impl Future<Output = ()> + Send
     where
         Self: Sized,
     {
-        self.on_error(Arc::new(LoggingErrorHandler::new())).await
+        self.on_error(Arc::new(LoggingErrorHandler::new()))
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Default)]
 pub struct IgnoringErrorHandlerSafe;
 
 impl IgnoringErrorHandlerSafe {

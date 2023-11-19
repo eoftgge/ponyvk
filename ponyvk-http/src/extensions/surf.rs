@@ -1,6 +1,6 @@
 use crate::prelude::*;
 use async_trait::async_trait;
-use ponyvk_utils::from::AsyncTryFrom;
+use ponyvk_utils::async_utils::AsyncTryFrom;
 use std::convert::TryInto;
 use std::str::FromStr;
 use surf::{Client, Config};

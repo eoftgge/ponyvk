@@ -1,3 +1,4 @@
+use std::future::Future;
 use crate::cons::Cons;
 use crate::errors::HandlerResult;
 use crate::{context::Context, filters::filter::Filter};
@@ -6,7 +7,7 @@ use std::ops::ControlFlow;
 use super::callable::Callable;
 
 pub trait Handler: Send + Sync + 'static {
-    async fn handle(&self, ctx: Context) -> HandlerResult<ControlFlow<()>>;
+    fn handle(&self, ctx: Context) -> impl Future<Output = HandlerResult<ControlFlow<()>>> + Send;
 }
 
 impl Handler for () {
