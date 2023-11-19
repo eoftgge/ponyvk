@@ -7,6 +7,12 @@ pub struct StartsWithFilter<const N: usize> {
     texts: [&'static str; N],
 }
 
+impl From<&'static str> for StartsWithFilter<1> {
+    fn from(value: &'static str) -> Self {
+        Self { texts: [value] }
+    }
+}
+
 impl<const N: usize> StartsWithFilter<N> {
     pub const fn new(texts: [&'static str; N]) -> Self {
         Self { texts }
